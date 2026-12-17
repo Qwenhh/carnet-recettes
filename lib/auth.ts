@@ -9,16 +9,17 @@ export async function sessionCourante(): Promise<SessionPayload | null> {
   return token ? verifierSession(token) : null
 }
 
-// Un accès invité existe-t-il et est-il actif ? (en cas d'erreur : refus)
+// Un accès invité existe-t-il, est-il actif et non expiré ? (en cas d'erreur : refus)
 export async function accesActif(accesId: string): Promise<{ id: string; nom: string } | null> {
   const { data, error } = await supabase
     .from('acces')
-    .select('id, nom')
+    .select('id, nom, expire_le')
     .eq('id', accesId)
     .eq('actif', true)
     .maybeSingle()
   if (error || !data) return null
-  return data
+  if (data.expire_le && new Date(data.expire_le).getTime() < Date.now()) return null
+  return { id: data.id, nom: data.nom }
 }
 
 // Cet accès invité est-il actif ET autorisé à voir cette recette ? (refus par défaut)

@@ -35,6 +35,28 @@ interface Acces {
   code: string
   actif: boolean
   created_at: string
+  expire_le: string | null
+  derniere_connexion: string | null
+}
+
+const formaterDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+const formaterDateHeure = (iso: string) =>
+  new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
+const estExpire = (a: Acces) => !!a.expire_le && new Date(a.expire_le).getTime() < Date.now()
+
+// "YYYY-MM-DD" (heure locale) <-> fin de journée locale en ISO
+function versChampDate(iso: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+function depuisChampDate(jour: string): string | null {
+  if (!jour) return null
+  const [a, m, j] = jour.split('-').map(Number)
+  return new Date(a, m - 1, j, 23, 59, 59).toISOString()
 }
 
 interface RecetteLegere {
@@ -97,6 +119,7 @@ export default function PageAcces() {
   const [edition, setEdition] = React.useState<Acces | null>(null)
   const [nomEdition, setNomEdition] = React.useState('')
   const [actifEdition, setActifEdition] = React.useState(true)
+  const [expirationEdition, setExpirationEdition] = React.useState('')
   const [selection, setSelection] = React.useState<Set<string>>(new Set())
   const [selectionInitiale, setSelectionInitiale] = React.useState<Set<string>>(new Set())
   const [chargementSelection, setChargementSelection] = React.useState(false)
@@ -163,6 +186,7 @@ export default function PageAcces() {
     setEdition(a)
     setNomEdition(a.nom)
     setActifEdition(a.actif)
+    setExpirationEdition(versChampDate(a.expire_le))
     setRechercheRecettes('')
     setSeulementCochees(false)
     setSeulementVerifiees(false)
@@ -228,7 +252,7 @@ export default function PageAcces() {
 
     const { error: errAcces } = await supabase
       .from('acces')
-      .update({ nom: nomEdition.trim(), actif: actifEdition })
+      .update({ nom: nomEdition.trim(), actif: actifEdition, expire_le: depuisChampDate(expirationEdition) })
       .eq('id', edition.id)
     if (errAcces) { toast.error("Erreur lors de l'enregistrement"); setEnregistrement(false); return }
 
@@ -361,10 +385,22 @@ export default function PageAcces() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="break-words font-semibold">{a.nom}</span>
-                    {a.actif ? <Badge variant="default">Actif</Badge> : <Badge variant="outline">Désactivé</Badge>}
+                    {!a.actif ? (
+                      <Badge variant="outline">Désactivé</Badge>
+                    ) : estExpire(a) ? (
+                      <Badge variant="destructive">Expiré</Badge>
+                    ) : (
+                      <Badge variant="default">Actif</Badge>
+                    )}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {nb} recette{nb > 1 ? 's' : ''} partagée{nb > 1 ? 's' : ''}
+                    {a.expire_le && ` · ${estExpire(a) ? 'a expiré' : 'expire'} le ${formaterDate(a.expire_le)}`}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {a.derniere_connexion
+                      ? `Dernière connexion : ${formaterDateHeure(a.derniere_connexion)}`
+                      : 'Jamais utilisé'}
                   </p>
                 </div>
 
@@ -463,6 +499,27 @@ export default function PageAcces() {
                   Accès actif
                   <span className="font-normal text-muted-foreground">(décoché : le code ne fonctionne plus)</span>
                 </button>
+
+                <div>
+                  <Label htmlFor="edition-expiration">Date d'expiration (facultatif)</Label>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <Input
+                      id="edition-expiration"
+                      type="date"
+                      value={expirationEdition}
+                      onChange={(e) => setExpirationEdition(e.target.value)}
+                      className="w-auto"
+                    />
+                    {expirationEdition && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => setExpirationEdition('')}>
+                        Sans expiration
+                      </Button>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    L'accès cesse de fonctionner à la fin de cette journée, même pour une personne déjà connectée.
+                  </p>
+                </div>
 
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

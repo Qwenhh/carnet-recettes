@@ -73,11 +73,18 @@ export async function POST(request: NextRequest) {
     if (code.length === 8) {
       const { data } = await supabase
         .from('acces')
-        .select('id')
+        .select('id, expire_le')
         .eq('code', code)
         .eq('actif', true)
         .maybeSingle()
-      if (data) session = { r: 'guest', a: data.id }
+      if (data) {
+        if (data.expire_le && new Date(data.expire_le).getTime() < Date.now()) {
+          return NextResponse.json({ error: 'Cet accès a expiré.' }, { status: 401 })
+        }
+        session = { r: 'guest', a: data.id }
+        // Mémorise la dernière connexion (sans bloquer la connexion si ça échoue)
+        await supabase.from('acces').update({ derniere_connexion: new Date().toISOString() }).eq('id', data.id)
+      }
     }
   }
 
