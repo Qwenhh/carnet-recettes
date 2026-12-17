@@ -291,10 +291,12 @@ export default function PageAcces() {
     }
   }
 
-  // Message prêt à envoyer : feuille de partage sur mobile, sinon copie dans le presse-papiers
+  // Message prêt à envoyer : feuille de partage sur écran tactile, sinon copie dans le presse-papiers
+  // (sur ordinateur, la fenêtre de partage de Windows/Mac est peu utile)
   async function partager(a: Acces) {
     const message = `Pour accéder à mes recettes, connecte-toi sur ${window.location.origin} avec le code ${formaterCode(a.code)}`
-    if (typeof navigator.share === 'function') {
+    const ecranTactile = window.matchMedia('(pointer: coarse)').matches
+    if (ecranTactile && typeof navigator.share === 'function') {
       try {
         await navigator.share({ text: message })
         return
