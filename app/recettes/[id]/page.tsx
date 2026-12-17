@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ClockIcon, UsersIcon, PencilIcon, ArrowLeftIcon, PrinterIcon, FileTextIcon, CheckCircle2Icon } from 'lucide-react'
 
 import { supabase } from '@/lib/supabase'
+import { sessionCourante, inviteAAccesARecette } from '@/lib/auth'
 import { mapRecetteAny } from '@/lib/mappers'
 import type { Saison } from '@/types'
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +33,11 @@ export default async function PageDetail({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+
+  // Un invité ne voit que les recettes de son accès (et seulement si l'accès est actif)
+  const session = await sessionCourante()
+  const estInvite = session?.r === 'guest'
+  if (session?.r === 'guest' && !(await inviteAAccesARecette(session.a, id))) notFound()
 
   const { data, error } = await supabase
     .from('recettes')
@@ -64,26 +70,28 @@ export default async function PageDetail({
     <article className="mx-auto max-w-3xl">
       {/* Navigation */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" render={<Link href="/" />}>
+        <Button variant="ghost" size="sm" render={<Link href={estInvite ? '/invite' : '/'} />}>
           <ArrowLeftIcon className="size-4" />
           Retour
         </Button>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" render={<a href={`/api/recettes/${id}/fiche-technique`} download />}>
-            <PrinterIcon className="size-4" />
-            Fiche technique
-          </Button>
-          <Button variant="outline" size="sm" render={<a href={`/api/recettes/${id}/fiche-ingredients`} download />}>
-            <FileTextIcon className="size-4" />
-            Fiche ingrédients
-          </Button>
-          <Button variant="outline" size="sm" render={<Link href={`/recettes/${id}/modifier`} />}>
-            <PencilIcon className="size-4" />
-            Modifier
-          </Button>
-          <BoutonDupliquer recette={recette} />
-          <BoutonSupprimer id={id} />
-        </div>
+        {!estInvite && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" render={<a href={`/api/recettes/${id}/fiche-technique`} download />}>
+              <PrinterIcon className="size-4" />
+              Fiche technique
+            </Button>
+            <Button variant="outline" size="sm" render={<a href={`/api/recettes/${id}/fiche-ingredients`} download />}>
+              <FileTextIcon className="size-4" />
+              Fiche ingrédients
+            </Button>
+            <Button variant="outline" size="sm" render={<Link href={`/recettes/${id}/modifier`} />}>
+              <PencilIcon className="size-4" />
+              Modifier
+            </Button>
+            <BoutonDupliquer recette={recette} />
+            <BoutonSupprimer id={id} />
+          </div>
+        )}
       </div>
 
       {/* Titre + badges */}

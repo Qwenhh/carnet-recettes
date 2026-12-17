@@ -27,9 +27,11 @@ export default function PageLogin() {
     })
 
     if (res.ok) {
-      window.location.href = '/'
+      const data = await res.json().catch(() => ({}))
+      window.location.href = data.role === 'guest' ? '/invite' : '/'
     } else {
-      setErreur('Code d\'accès incorrect.')
+      const data = await res.json().catch(() => ({}))
+      setErreur(data.error || 'Mot de passe ou code incorrect.')
       setLoading(false)
     }
   }
@@ -51,7 +53,7 @@ export default function PageLogin() {
         >
           <div className="mb-4">
             <Label htmlFor="password" className="mb-1.5 block">
-              Code d'accès
+              Mot de passe ou code d'accès
             </Label>
             <div className="relative">
               <Input

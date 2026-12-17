@@ -1,15 +1,29 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-const COOKIE_NAME = 'carnet_auth'
+import { COOKIE_SESSION, verifierSession } from '@/lib/session'
 
-export function middleware(request: NextRequest) {
+// Fiche d'une recette uniquement (pas /modifier, pas /nouvelle…)
+const RE_FICHE_RECETTE = /^\/recettes\/[0-9a-fA-F-]{36}\/?$/
+
+function refuser(request: NextRequest, estApi: boolean, vers: string, statut: number) {
+  if (estApi) {
+    return NextResponse.json({ error: statut === 401 ? 'Non authentifié' : 'Accès refusé' }, { status: statut })
+  }
+  const url = request.nextUrl.clone()
+  url.pathname = vers
+  url.search = ''
+  return NextResponse.redirect(url)
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Laisser passer : page de login, API de login, assets statiques
+  // Laisser passer : connexion, déconnexion, ping, assets statiques
   if (
     pathname === '/login' ||
     pathname.startsWith('/api/login') ||
+    pathname.startsWith('/api/logout') ||
     pathname.startsWith('/api/ping') ||
     pathname.startsWith('/_next') ||
     pathname === '/favicon.ico'
@@ -17,16 +31,29 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Vérifier le cookie d'authentification
-  const auth = request.cookies.get(COOKIE_NAME)?.value
-  if (auth === 'ok') {
+  const estApi = pathname.startsWith('/api/')
+  const token = request.cookies.get(COOKIE_SESSION)?.value
+  const session = token ? await verifierSession(token) : null
+
+  if (!session) return refuser(request, estApi, '/login', 401)
+
+  if (session.r === 'admin') {
+    // L'espace invité n'a pas de sens pour l'administratrice
+    if (pathname === '/invite' || pathname.startsWith('/api/invite')) {
+      return refuser(request, estApi, '/', 403)
+    }
     return NextResponse.next()
   }
 
-  // Rediriger vers la page de login
-  const url = request.nextUrl.clone()
-  url.pathname = '/login'
-  return NextResponse.redirect(url)
+  // Invité : lecture seule, uniquement sa liste et les fiches de ses recettes
+  // (la vérification recette par recette se fait côté serveur)
+  const autorise =
+    pathname === '/invite' ||
+    pathname === '/api/invite/recettes' ||
+    RE_FICHE_RECETTE.test(pathname)
+
+  if (autorise) return NextResponse.next()
+  return refuser(request, estApi, '/invite', 403)
 }
 
 export const config = {
