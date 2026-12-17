@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { PlusIcon, CopyIcon, PencilIcon, SearchIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
+import { PlusIcon, CopyIcon, Share2Icon, PencilIcon, SearchIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { supabase } from '@/lib/supabase'
@@ -291,6 +291,25 @@ export default function PageAcces() {
     }
   }
 
+  // Message prêt à envoyer : feuille de partage sur mobile, sinon copie dans le presse-papiers
+  async function partager(a: Acces) {
+    const message = `Pour accéder à mes recettes, connecte toi sur ${window.location.origin} avec le code ${formaterCode(a.code)}`
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text: message })
+        return
+      } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return // fenêtre fermée par l'utilisateur
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(message)
+      toast.success('Message copié, prêt à coller')
+    } catch {
+      toast.error('Copie impossible')
+    }
+  }
+
   function demanderNouveauCode(a: Acces) {
     setConfirmation({
       titre: 'Générer un nouveau code ?',
@@ -411,6 +430,10 @@ export default function PageAcces() {
                   <Button variant="outline" size="sm" onClick={() => copier(a.code)}>
                     <CopyIcon className="size-4" />
                     Copier
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => partager(a)} disabled={!a.actif || estExpire(a)}>
+                    <Share2Icon className="size-4" />
+                    Partager
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => ouvrirEditeur(a)}>
                     <PencilIcon className="size-4" />
