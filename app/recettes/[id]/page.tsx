@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { BoutonSupprimer } from '@/components/recettes/BoutonSupprimer'
 import { BoutonDupliquer } from '@/components/recettes/BoutonDupliquer'
+import { IngredientsAjustables } from '@/components/recettes/IngredientsAjustables'
 
 const SAISON_EMOJIS: Record<Saison, string> = {
   Printemps: '🌸',
@@ -184,34 +185,7 @@ export default async function PageDetail({
       <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
 
         {/* ── Ingrédients ── */}
-        <section>
-          <h2 className="mb-4 text-lg font-semibold">Ingrédients</h2>
-          {recette.ingredients.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun ingrédient renseigné.</p>
-          ) : (
-            <div className="space-y-4">
-              {groupesIngredients.map(({ nom, items }, gi) => (
-                <div key={gi}>
-                  {nom && (
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {nom}
-                    </p>
-                  )}
-                  <ul className="space-y-2">
-                    {items.map(({ ingredient, quantite, unite }) => (
-                      <li key={ingredient.id} className="flex items-baseline gap-2 text-sm">
-                        <span className="font-medium text-primary">
-                          {quantite} {unite}
-                        </span>
-                        <span>{ingredient.nom}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <IngredientsAjustables groupes={groupesIngredients} nbPersonnes={recette.nb_personnes} />
 
         {/* ── Préparation ── */}
         <section>
