@@ -40,7 +40,11 @@ interface Acces {
 interface RecetteLegere {
   id: string
   titre: string
+  created_at: string
+  verifiee: boolean
 }
+
+type TriRecettes = 'recent' | 'ancien' | 'alpha'
 
 interface Confirmation {
   titre: string
@@ -98,6 +102,8 @@ export default function PageAcces() {
   const [chargementSelection, setChargementSelection] = React.useState(false)
   const [rechercheRecettes, setRechercheRecettes] = React.useState('')
   const [seulementCochees, setSeulementCochees] = React.useState(false)
+  const [seulementVerifiees, setSeulementVerifiees] = React.useState(false)
+  const [triRecettes, setTriRecettes] = React.useState<TriRecettes>('recent')
   const [enregistrement, setEnregistrement] = React.useState(false)
 
   const [confirmation, setConfirmation] = React.useState<Confirmation | null>(null)
@@ -108,7 +114,7 @@ export default function PageAcces() {
       const [listeAcces, liaisons, listeRecettes] = await Promise.all([
         supabase.from('acces').select('*').order('created_at', { ascending: false }),
         lireTout<{ acces_id: string }>('acces_recettes', 'acces_id'),
-        lireTout<RecetteLegere>('recettes', 'id, titre'),
+        lireTout<RecetteLegere>('recettes', 'id, titre, created_at, verifiee'),
       ])
       if (listeAcces.error) throw listeAcces.error
 
@@ -117,7 +123,7 @@ export default function PageAcces() {
 
       setAcces((listeAcces.data ?? []) as Acces[])
       setNbParAcces(compteur)
-      setRecettes(listeRecettes.sort((a, b) => a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' })))
+      setRecettes(listeRecettes)
       setErreurChargement(false)
     } catch {
       setErreurChargement(true)
@@ -159,6 +165,8 @@ export default function PageAcces() {
     setActifEdition(a.actif)
     setRechercheRecettes('')
     setSeulementCochees(false)
+    setSeulementVerifiees(false)
+    setTriRecettes('recent')
     setSelection(new Set())
     setSelectionInitiale(new Set())
     setChargementSelection(true)
@@ -178,11 +186,20 @@ export default function PageAcces() {
     setEdition(null)
   }
 
-  const recettesVisibles = recettes.filter(
-    (r) =>
-      (!rechercheRecettes.trim() || sansAccent(r.titre).includes(sansAccent(rechercheRecettes.trim()))) &&
-      (!seulementCochees || selection.has(r.id))
-  )
+  const recettesVisibles = recettes
+    .filter(
+      (r) =>
+        (!rechercheRecettes.trim() || sansAccent(r.titre).includes(sansAccent(rechercheRecettes.trim()))) &&
+        (!seulementCochees || selection.has(r.id)) &&
+        (!seulementVerifiees || r.verifiee)
+    )
+    .sort((a, b) =>
+      triRecettes === 'alpha'
+        ? a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' })
+        : triRecettes === 'ancien'
+          ? a.created_at.localeCompare(b.created_at)
+          : b.created_at.localeCompare(a.created_at)
+    )
 
   function basculer(id: string) {
     setSelection((prev) => {
@@ -472,14 +489,34 @@ export default function PageAcces() {
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSeulementCochees((v) => !v)}
-                    className="mb-2 flex items-center gap-2 text-sm"
-                  >
-                    <Checkbox checked={seulementCochees} className="pointer-events-none" tabIndex={-1} />
-                    Afficher seulement les recettes cochées
-                  </button>
+                  <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <select
+                      value={triRecettes}
+                      onChange={(e) => setTriRecettes(e.target.value as TriRecettes)}
+                      className="h-8 cursor-pointer rounded-lg border border-input bg-background px-2 text-sm"
+                      aria-label="Trier les recettes"
+                    >
+                      <option value="recent">Plus récent</option>
+                      <option value="ancien">Plus ancien</option>
+                      <option value="alpha">A → Z</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setSeulementVerifiees((v) => !v)}
+                      className="flex items-center gap-2 text-sm"
+                    >
+                      <Checkbox checked={seulementVerifiees} className="pointer-events-none" tabIndex={-1} />
+                      Vérifiées uniquement
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSeulementCochees((v) => !v)}
+                      className="flex items-center gap-2 text-sm"
+                    >
+                      <Checkbox checked={seulementCochees} className="pointer-events-none" tabIndex={-1} />
+                      Cochées uniquement
+                    </button>
+                  </div>
 
                   <p className="mb-1 text-xs text-muted-foreground">
                     « Tout cocher » et « Tout décocher » s'appliquent aux recettes affichées ci-dessous.
