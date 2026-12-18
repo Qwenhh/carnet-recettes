@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   /* Correction : --font-sans se référençait lui-même (police à empattements par défaut) */
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-titre: var(--font-young-serif), Georgia, serif;
+  --font-titre: var(--font-fraunces), Georgia, serif;
   --font-heading: var(--font-titre);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 

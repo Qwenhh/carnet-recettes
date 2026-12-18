@@ -82,7 +82,7 @@ function ContenuFiltres({ filtres, onChange, options, nbResultats, pied }: Props
     <div className="flex flex-col gap-6">
       {/* Titre (ordinateur) : « Filtres » + « Tout effacer » quand au moins un filtre est actif */}
       <div className="hidden items-center justify-between md:flex">
-        <h2 className="font-titre text-2xl text-foret">Filtres</h2>
+        <h2 className="font-titre text-2xl font-medium text-foret">Filtres</h2>
         {nbActifs > 0 && (
           <button type="button" onClick={reinitialiser} className="min-h-11 text-sm font-semibold text-foret underline underline-offset-4">
             Tout effacer

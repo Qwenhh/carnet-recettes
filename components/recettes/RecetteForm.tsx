@@ -136,7 +136,7 @@ function recetteToSections(recette: Recette): SectionIngredient[] {
 
 function SectionTitre({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-4 font-titre text-2xl font-normal text-foret">{children}</h2>
+    <h2 className="mb-4 font-titre text-2xl font-medium text-foret">{children}</h2>
   )
 }
 

@@ -55,7 +55,7 @@ export default function PageLogin() {
 
       <div className="flex flex-1 items-start justify-center px-6 py-8 md:items-center md:px-8 md:py-12">
         <div className="w-full max-w-[420px]">
-          <h1 className="font-titre text-[42px] leading-[1.05] md:text-[60px] md:leading-[1.02]">Carnet de recettes</h1>
+          <h1 className="font-titre text-[42px] leading-[1.05] font-medium md:text-[60px] md:leading-[1.02]">Carnet de recettes</h1>
           <p className="mt-2.5 mb-7 text-lg text-texte-secondaire md:mt-3.5 md:mb-9 md:text-xl">Les recettes de Léah</p>
 
           <form onSubmit={soumettre}>

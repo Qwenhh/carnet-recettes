@@ -22,7 +22,7 @@ export function EnteteVert({
       <div className={`mx-auto max-w-[1216px] px-4 pt-5 pb-6 md:px-8 md:pt-6 md:pb-8 ${className ?? ''}`}>
         {retour}
         <div className="flex items-start justify-between gap-4">
-          <h1 className="font-titre text-4xl leading-[1.05] md:text-[56px]">{titre}</h1>
+          <h1 className="font-titre text-4xl leading-[1.05] font-normal [overflow-wrap:anywhere] md:text-[56px]">{titre}</h1>
           {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>
         {sousTitre && <p className="mt-2 max-w-2xl text-[0.9375rem] text-sur-vert">{sousTitre}</p>}

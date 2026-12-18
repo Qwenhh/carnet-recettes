@@ -47,7 +47,7 @@ export function RecetteCard({ recette, types, invite = false }: RecetteCardProps
         )}
       </div>
 
-      <h3 className="font-titre text-xl leading-snug">{recette.titre}</h3>
+      <h3 className="font-titre text-xl leading-snug font-medium [overflow-wrap:anywhere]">{recette.titre}</h3>
 
       <div className="mt-auto flex flex-col gap-1 text-sm text-encre/80">
         {tempsEtPersonnes.length > 0 && <span>{tempsEtPersonnes.join(' · ')}</span>}

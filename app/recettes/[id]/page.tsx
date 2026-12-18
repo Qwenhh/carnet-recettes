@@ -66,7 +66,7 @@ export default async function PageDetail({
   const aConseilsEtDeclinaisons = !!recette.conseils && !!recette.declinaisons
 
   // Titres de rubrique et sous-titres (SPEC §3.2)
-  const titreRubrique = 'font-titre text-2xl text-foret'
+  const titreRubrique = 'font-titre text-2xl font-medium text-foret'
   const titreSection = 'mb-2 text-xs font-semibold uppercase tracking-wide text-foret'
 
   return (
@@ -109,19 +109,18 @@ export default async function PageDetail({
           {recette.verifiee && <span className="font-bold">✓ Recette vérifiée</span>}
         </div>
 
-        {/* Encadré Allergènes : jamais affiché quand rien n'est renseigné (on n'écrit jamais « sans allergène ») */}
+        {/* Encadré Allergènes (discret) : une seule ligne de texte, largeur du contenu.
+            Jamais affiché quand rien n'est renseigné (on n'écrit jamais « sans allergène »). */}
         {recette.allergenes.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-peche px-4 py-3 text-peche-texte" data-testid="encadre-allergenes">
-            <span className="flex items-center gap-2 font-bold">
-              <TriangleAlertIcon className="size-5" aria-hidden />
-              Allergènes
+          <p
+            className="mt-5 flex w-fit max-w-full items-start gap-2 rounded-lg bg-peche px-3.5 py-2.5 text-[0.9375rem] leading-snug text-peche-texte"
+            data-testid="encadre-allergenes"
+          >
+            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              <strong className="font-bold">Allergènes :</strong> {recette.allergenes.map((x) => x.toLowerCase()).join(', ')}
             </span>
-            <ul className="flex flex-wrap gap-2">
-              {recette.allergenes.map((a) => (
-                <li key={a} className="rounded-full bg-peche-texte px-3 py-1 text-sm font-bold text-white">{a}</li>
-              ))}
-            </ul>
-          </div>
+          </p>
         )}
       </EnteteVert>
 

@@ -46,3 +46,39 @@ test.describe('Accès invités : disposition fixe des cartes', () => {
     })
   }
 })
+
+// Retouche de Léah : police des titres Fraunces (plus large que l'ancienne) → rien ne doit déborder.
+test.describe('titres : aucun débordement', () => {
+  const debordements = (page: import('@playwright/test').Page, selecteur: string) =>
+    page.evaluate((sel) => {
+      const largeurPage = document.documentElement.clientWidth
+      const mauvais: string[] = []
+      document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.width === 0) return
+        if (el.scrollWidth > el.clientWidth + 1 || r.right > largeurPage + 1 || r.left < -1) mauvais.push(el.innerText.slice(0, 50))
+      })
+      return { mauvais, pageDeborde: document.documentElement.scrollWidth > largeurPage + 1 }
+    }, selecteur)
+
+  test('liste : titres des cartes et titre de page', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"]) h3').first().waitFor()
+    const r = await debordements(page, 'main h1, main h3')
+    expect(r.mauvais).toEqual([])
+    expect(r.pageDeborde).toBe(false)
+  })
+
+  test('fiches : titre et rubriques (les 12 premières recettes)', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"]) h3').first().waitFor()
+    const hrefs = (await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').evaluateAll((els) => els.map((e) => e.getAttribute('href') as string))).slice(0, 12)
+    for (const href of hrefs) {
+      await page.goto(href)
+      await page.getByRole('heading', { level: 1 }).waitFor()
+      const r = await debordements(page, 'main h1, main h2')
+      expect(r.mauvais, href).toEqual([])
+      expect(r.pageDeborde, href).toBe(false)
+    }
+  })
+})

@@ -44,7 +44,7 @@ export function IngredientsAjustables({
 
   return (
     <section>
-      <h2 className="mb-3 font-titre text-2xl text-foret">Ingrédients</h2>
+      <h2 className="mb-3 font-titre text-2xl font-medium text-foret">Ingrédients</h2>
 
       {base !== null && (
         <div className="mb-5">

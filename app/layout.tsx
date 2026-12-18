@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import { Figtree, Young_Serif } from 'next/font/google'
+import { Figtree, Fraunces } from 'next/font/google'
 import './globals.css'
 import { NavBar } from '@/components/layout/NavBar'
 import { sessionCourante } from '@/lib/auth'
 import { Toaster } from '@/components/ui/sonner'
 
-// Texte : Figtree. Titres : Young Serif (une seule graisse, 400).
+// Texte : Figtree. Titres : Fraunces (400 grands titres, 500 marque / sections / cartes).
 const figtree = Figtree({
   variable: '--font-figtree',
   subsets: ['latin'],
@@ -13,10 +13,10 @@ const figtree = Figtree({
   display: 'swap',
 })
 
-const youngSerif = Young_Serif({
-  variable: '--font-young-serif',
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
   subsets: ['latin'],
-  weight: '400',
+  weight: ['400', '500'],
   display: 'swap',
 })
 
@@ -36,7 +36,7 @@ export default async function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${figtree.variable} ${youngSerif.variable} h-full antialiased`}
+      className={`${figtree.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background">
         <NavBar role={role} />

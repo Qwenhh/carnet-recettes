@@ -25,7 +25,7 @@ type Role = 'admin' | 'guest' | null
 
 function Marque({ href }: { href: string }) {
   return (
-    <Link href={href} className="font-titre text-xl text-white">
+    <Link href={href} className="font-titre text-xl font-medium text-white">
       Carnet de recettes
     </Link>
   )

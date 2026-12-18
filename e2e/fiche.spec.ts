@@ -60,15 +60,20 @@ test.describe('fiche recette (Léah)', () => {
       }
     }
   })
-  test('encadré Allergènes : présent seulement si la recette a des allergènes, jamais « sans allergène »', async ({ page }) => {
+  test('encadré Allergènes : présent seulement si la recette a des allergènes, jamais « sans allergène »', async ({ page, isMobile }) => {
     let vus = 0
     for (const fiche of await premieresFiches(page, 12)) {
       await page.goto(fiche)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const encadre = page.getByTestId('encadre-allergenes')
       if (await encadre.count()) {
-        await expect(encadre).toContainText('Allergènes')
-        expect(await encadre.locator('li').count()).toBeGreaterThan(0)
+        await expect(encadre).toContainText(/^Allergènes : \S/)
+        // une seule ligne de texte en minuscules, sans pastilles
+        expect(await encadre.locator('li').count()).toBe(0)
+        const liste = (await encadre.innerText()).replace(/^Allergènes :\s*/, '')
+        expect(liste).toBe(liste.toLowerCase())
+        const largeurs = await encadre.evaluate((e) => [e.getBoundingClientRect().width, (e.closest('section') as HTMLElement).getBoundingClientRect().width])
+        if (!isMobile && liste.length < 40) expect(largeurs[0]).toBeLessThan(largeurs[1] * 0.8) // largeur du contenu, pas pleine largeur
       }
       await expect(page.getByText(/sans allergène/i)).toHaveCount(0)
       vus++
