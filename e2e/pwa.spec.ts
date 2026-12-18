@@ -38,7 +38,7 @@ test.describe('PWA : fichiers publics (sans session)', () => {
   })
 
   test('le reste reste protégé (une page et une API sans session sont refusées)', async ({ request }) => {
-    const page = await request.get('/parametrage', { maxRedirects: 0 })
+    const page = await request.get('/gestion', { maxRedirects: 0 })
     expect(page.status()).toBeGreaterThanOrEqual(300)
     expect(page.status()).toBeLessThan(400)
     const api = await request.get('/api/export', { maxRedirects: 0 })
@@ -49,14 +49,11 @@ test.describe('PWA : fichiers publics (sans session)', () => {
 test.describe('PWA : bloc « Application » (admin)', () => {
   test.use({ storageState: session('admin') })
 
-  test('visible dans Paramétrage, en haut de page, avec la phrase « autre navigateur » sur ordinateur', async ({ page, isMobile }) => {
-    await page.goto('/parametrage')
+  test('visible dans Gestion, avec la phrase « autre navigateur » sur ordinateur', async ({ page, isMobile }) => {
+    await page.goto('/gestion')
     const bloc = page.getByTestId('bloc-application')
     await expect(bloc).toBeVisible()
     await expect(bloc.getByRole('heading', { name: 'Application' })).toBeVisible()
-    // Il est avant tous les autres blocs
-    const ordre = await page.locator('main h2').first().innerText()
-    expect(ordre).toBe('Application')
     if (!isMobile) await expect(bloc).toContainText('Ouvrez cette page sur votre téléphone pour installer l\'app')
   })
 
@@ -68,7 +65,7 @@ test.describe('PWA : bloc « Application » (admin)', () => {
       viewport: { width: 390, height: 844 },
     })
     const page = await ctx.newPage()
-    await page.goto('/parametrage')
+    await page.goto('/gestion')
     await page.getByRole('button', { name: 'Installer l\'app sur ce téléphone' }).click()
     const d = page.getByRole('dialog')
     await expect(d).toContainText('Partager')
@@ -85,8 +82,8 @@ test.describe('PWA : bloc « Application » (admin)', () => {
       const orig = window.matchMedia.bind(window)
       window.matchMedia = (q: string) => (q.includes('display-mode: standalone') ? ({ ...orig(q), matches: true } as MediaQueryList) : orig(q))
     })
-    await page.goto('/parametrage')
-    await expect(page.getByRole('heading', { level: 1, name: 'Paramétrage' })).toBeVisible()
+    await page.goto('/gestion')
+    await expect(page.getByRole('heading', { level: 1, name: 'Gestion' })).toBeVisible()
     await page.waitForTimeout(500)
     await expect(page.getByTestId('bloc-application')).toHaveCount(0)
     await ctx.close()
@@ -95,8 +92,8 @@ test.describe('PWA : bloc « Application » (admin)', () => {
 
 test.describe('PWA : invité', () => {
   test.use({ storageState: session('invite') })
-  test('un invité n\'a pas accès à Paramétrage', async ({ page }) => {
-    await page.goto('/parametrage')
+  test('un invité n\'a pas accès à Gestion', async ({ page }) => {
+    await page.goto('/gestion')
     await expect(page).toHaveURL(/\/invite$/)
     await expect(page.getByTestId('bloc-application')).toHaveCount(0)
   })

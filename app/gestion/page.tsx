@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { ENTREES_GESTION } from '@/lib/navigation'
 import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
 import { BoutonDeconnexion } from '@/components/layout/BoutonDeconnexion'
+import { BlocInstallation } from '@/components/pwa/BlocInstallation'
 
 // Page « Gestion » : les trois pages d'administration + déconnexion (utile surtout sur téléphone).
 // Réservée à Léah : refusée aux invités par middleware.ts.
@@ -26,6 +27,7 @@ export default function PageGestion() {
             </li>
           ))}
         </ul>
+        <BlocInstallation />
         <BoutonDeconnexion />
       </Conteneur>
     </>
