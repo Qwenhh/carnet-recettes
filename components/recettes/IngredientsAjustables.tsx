@@ -44,13 +44,13 @@ export function IngredientsAjustables({
 
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">Ingrédients</h2>
+      <h2 className="mb-3 font-titre text-2xl font-medium text-foret">Ingrédients</h2>
 
       {base !== null && (
-        <div className="mb-4 rounded-lg border border-border bg-muted/50 px-3 py-2">
+        <div className="mb-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Pour</span>
-            <Button type="button" variant="outline" size="icon-sm" onClick={() => pas(-1)} aria-label="Une personne de moins">
+            <span className="font-semibold">Pour</span>
+            <Button type="button" variant="outline" size="icon" onClick={() => pas(-1)} aria-label="Une personne de moins">
               <MinusIcon className="size-3.5" />
             </Button>
             <input
@@ -59,13 +59,13 @@ export function IngredientsAjustables({
               value={saisie}
               onChange={(e) => setSaisie(e.target.value.replace(/[^\d.,]/g, ''))}
               onBlur={() => { if (!valide) setSaisie(String(base)) }}
-              className="h-7 w-14 rounded-md border border-input bg-background px-1 text-center text-sm"
+              className="h-11 w-16 rounded-[10px] border border-input bg-card px-1 text-center text-base font-semibold"
               aria-label="Nombre de personnes"
             />
-            <Button type="button" variant="outline" size="icon-sm" onClick={() => pas(1)} aria-label="Une personne de plus">
+            <Button type="button" variant="outline" size="icon" onClick={() => pas(1)} aria-label="Une personne de plus">
               <PlusIcon className="size-3.5" />
             </Button>
-            <span className="text-muted-foreground">personnes</span>
+            <span className="font-semibold">personnes</span>
             {modifie && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setSaisie(String(base))}>
                 <RotateCcwIcon className="size-3.5" />
@@ -74,7 +74,7 @@ export function IngredientsAjustables({
             )}
           </div>
           {modifie && (
-            <p className="mt-1.5 text-xs text-muted-foreground">
+            <p className="mt-1.5 text-xs text-texte-secondaire">
               Quantités recalculées (recette écrite pour {base}). Rien n&apos;est enregistré.
               {nonAjustees > 0 && ` ${nonAjustees} quantité${nonAjustees > 1 ? 's' : ''} non ajustée${nonAjustees > 1 ? 's' : ''} (marquée${nonAjustees > 1 ? 's' : ''} *).`}
             </p>
@@ -83,22 +83,22 @@ export function IngredientsAjustables({
       )}
 
       {groupes.every((g) => g.items.length === 0) ? (
-        <p className="text-sm text-muted-foreground">Aucun ingrédient renseigné.</p>
+        <p className="text-sm text-texte-secondaire">Aucun ingrédient renseigné.</p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {groupesAffiches.map(({ nom, items }, gi) => (
             <div key={gi}>
               {nom && (
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{nom}</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foret">{nom}</p>
               )}
-              <ul className="space-y-2">
+              <ul className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
                 {items.map(({ ri, q }) => (
-                  <li key={ri.ingredient.id} className="flex items-baseline gap-2 text-sm">
-                    <span className="font-medium text-primary">
+                  <li key={ri.ingredient.id} className="contents text-sm">
+                    <span className="text-sm font-bold text-foret">
                       {q.texte} {ri.unite}
                       {modifie && !q.ajustee && <span title="Quantité non ajustée"> *</span>}
                     </span>
-                    <span>{ri.ingredient.nom}</span>
+                    <span className="text-sm">{ri.ingredient.nom}</span>
                   </li>
                 ))}
               </ul>

@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { PencilIcon, CheckIcon, XIcon, SearchIcon, ChevronRightIcon, ArrowRightIcon, MergeIcon, Trash2Icon, WandSparklesIcon } from 'lucide-react'
+import { PencilIcon, CheckIcon, XIcon, ChevronRightIcon, ArrowRightIcon, MergeIcon, Trash2Icon, WandSparklesIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { supabase } from '@/lib/supabase'
@@ -11,6 +11,9 @@ import { SAISONS } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { SegmentedControl } from '@/components/ui/segmented'
+import { BarreRecherche } from '@/components/layout/BarreRecherche'
+import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
   AlertDialog,
@@ -355,55 +358,43 @@ export default function PageIngredients() {
   // ── Rendu ─────────────────────────────────────────────────────────────────
 
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Ingrédients</h1>
-        <div className="flex flex-wrap gap-2">
-          {groupesDoublonsCasse.length > 0 && (
-            <Button variant="outline" size="sm" onClick={() => setFusionAutoOuverte(true)}>
-              <WandSparklesIcon className="size-4" />
-              Fusionner les doublons de casse ({groupesDoublonsCasse.length})
-            </Button>
-          )}
-          {groupesDoublonsPluriel.length > 0 && (
-            <Button variant="outline" size="sm" onClick={() => setFusionPlurielOuverte(true)}>
-              <WandSparklesIcon className="size-4" />
-              Fusionner singulier/pluriel ({groupesDoublonsPluriel.length})
-            </Button>
-          )}
-        </div>
-      </div>
+    <>
+      <EnteteVert titre="Ingrédients">
+        {/* Téléphone : un bouton par ligne. Ordinateur : une seule ligne, jamais coupée. */}
+        {(groupesDoublonsCasse.length > 0 || groupesDoublonsPluriel.length > 0) && (
+          <div className="mt-5 flex flex-col gap-2 md:flex-row md:flex-nowrap">
+            {groupesDoublonsCasse.length > 0 && (
+              <Button variant="contour-clair" onClick={() => setFusionAutoOuverte(true)}>
+                <WandSparklesIcon className="size-4" />
+                Fusionner les doublons de casse ({groupesDoublonsCasse.length})
+              </Button>
+            )}
+            {groupesDoublonsPluriel.length > 0 && (
+              <Button variant="contour-clair" onClick={() => setFusionPlurielOuverte(true)}>
+                <WandSparklesIcon className="size-4" />
+                Fusionner singulier/pluriel ({groupesDoublonsPluriel.length})
+              </Button>
+            )}
+          </div>
+        )}
+        <BarreRecherche recherche={recherche} onRecherche={setRecherche} placeholder="Rechercher un ingrédient…" />
+      </EnteteVert>
 
-      <div className="relative mb-6">
-        <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Rechercher un ingrédient…"
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-          className="pl-9"
-        />
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
+      <Conteneur>
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <p className="text-sm text-texte-secondaire" aria-live="polite">
           {filtres.length} ingrédient{filtres.length !== 1 ? 's' : ''}
         </p>
-        <div className="flex gap-2">
-          <Button
-            variant={filtreUtilisation === 'toutes' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setFiltreUtilisation('toutes')}
-          >
-            Tous
-          </Button>
-          <Button
-            variant={filtreUtilisation === 'inutilisees' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setFiltreUtilisation('inutilisees')}
-          >
-            Non utilisés {nbInutilisees > 0 && `(${nbInutilisees})`}
-          </Button>
-        </div>
+        <SegmentedControl
+          ariaLabel="Utilisation"
+          className="md:w-auto"
+          options={[
+            { value: 'toutes', label: 'Tous' },
+            { value: 'inutilisees', label: `Non utilisés${nbInutilisees > 0 ? ` (${nbInutilisees})` : ''}` },
+          ]}
+          value={filtreUtilisation}
+          onChange={(v) => setFiltreUtilisation(v)}
+        />
       </div>
 
       {loading ? (
@@ -415,9 +406,9 @@ export default function PageIngredients() {
       ) : filtres.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">Aucun ingrédient trouvé.</p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="overflow-hidden rounded-xl border border-filet bg-white">
+          <table className="block w-full text-sm md:table">
+            <thead className="hidden bg-brume/60 text-xs uppercase tracking-wide text-texte-secondaire md:table-header-group">
               <tr>
                 <th className="px-4 py-3 text-left">Nom</th>
                 <th className="px-4 py-3 text-left">Saisons</th>
@@ -426,26 +417,26 @@ export default function PageIngredients() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {filtres.map((ingr) => {
                 const enEdition = edition?.id === ingr.id
                 return (
-                  <tr key={ingr.id} className="border-t border-border hover:bg-muted/30">
+                  <tr key={ingr.id} className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 border-t border-filet px-4 py-3 first:border-t-0 hover:bg-brume/40 md:table-row md:p-0">
 
                     {/* Nom */}
-                    <td className="px-4 py-3">
+                    <td className="order-1 md:table-cell md:px-4 md:py-3">
                       {enEdition ? (
                         <Input
                           value={edition.nom}
                           onChange={(e) => setEdition({ ...edition, nom: e.target.value })}
-                          className="h-8 w-44"
+                          className="h-10 w-44"
                           autoFocus
                         />
                       ) : (
                         <button
                           type="button"
                           onClick={() => ouvrirRecettes(ingr)}
-                          className="flex items-center gap-1 font-medium hover:text-primary transition-colors group"
+                          className="flex items-center gap-1 text-left font-medium hover:text-primary transition-colors group"
                         >
                           {ingr.nom}
                           <ChevronRightIcon className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -454,7 +445,7 @@ export default function PageIngredients() {
                     </td>
 
                     {/* Saisons */}
-                    <td className="px-4 py-3">
+                    <td className="order-4 col-span-2 md:table-cell md:px-4 md:py-3">
                       {enEdition ? (
                         <div className="flex flex-wrap gap-1">
                           {SAISONS.map((s) => (
@@ -482,48 +473,46 @@ export default function PageIngredients() {
                     </td>
 
                     {/* Allergènes */}
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {ingr.allergenes.slice(0, 2).map((a) => (
-                          <Badge key={a} variant="destructive" className="text-xs">{a}</Badge>
-                        ))}
-                        {ingr.allergenes.length > 2 && (
-                          <Badge variant="outline" className="text-xs">+{ingr.allergenes.length - 2}</Badge>
-                        )}
-                      </div>
+                    <td className="order-5 col-span-2 empty:max-md:hidden md:table-cell md:px-4 md:py-3">
+                      {ingr.allergenes.length > 0 && (
+                        <p className="text-sm text-peche-texte">
+                          <span className="md:hidden">Allergènes : </span>
+                          {ingr.allergenes.join(', ')}
+                        </p>
+                      )}
                     </td>
 
                     {/* Recettes */}
-                    <td className="px-4 py-3">
+                    <td className="order-3 col-span-2 md:table-cell md:px-4 md:py-3">
                       {(() => {
                         const nb = utilisations.get(ingr.id) ?? 0
                         return nb === 0
-                          ? <Badge variant="outline" className="text-xs text-muted-foreground">0 recette</Badge>
-                          : <span className="text-muted-foreground">{nb}</span>
+                          ? <Badge variant="outline" className="h-6 border-trait text-xs text-texte-secondaire">0 recette</Badge>
+                          : <span className="text-texte-secondaire"><span className="md:hidden">{nb} recette{nb > 1 ? 's' : ''}</span><span className="max-md:hidden">{nb}</span></span>
                       })()}
                     </td>
 
                     {/* Actions */}
-                    <td className="px-4 py-3">
+                    <td className="order-2 col-start-2 row-start-1 md:table-cell md:px-4 md:py-3">
                       {enEdition ? (
                         <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" onClick={sauvegarderEdition} disabled={saving}>
+                          <Button size="icon" variant="ghost" onClick={sauvegarderEdition} disabled={saving} aria-label="Enregistrer">
                             <CheckIcon className="size-4 text-primary" />
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={annulerEdition}>
+                          <Button size="icon" variant="ghost" onClick={annulerEdition} aria-label="Annuler">
                             <XIcon className="size-4 text-muted-foreground" />
                           </Button>
                         </div>
                       ) : (
                         <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" onClick={() => commencerEdition(ingr)}>
+                          <Button size="icon" variant="ghost" onClick={() => commencerEdition(ingr)} aria-label={`Modifier ${ingr.nom}`}>
                             <PencilIcon className="size-4 text-muted-foreground" />
                           </Button>
                           {(utilisations.get(ingr.id) ?? 0) === 0 && (
                             <AlertDialog>
                               <AlertDialogTrigger
                                 render={
-                                  <Button size="icon" variant="ghost">
+                                  <Button size="icon" variant="ghost" aria-label={`Supprimer ${ingr.nom}`}>
                                     <Trash2Icon className="size-4 text-muted-foreground" />
                                   </Button>
                                 }
@@ -677,6 +666,7 @@ export default function PageIngredients() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+      </Conteneur>
+    </>
   )
 }

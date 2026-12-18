@@ -20,9 +20,13 @@ interface MultiSelectProps {
   selected: string[]
   onChange: (v: string[]) => void
   placeholder: string
+  // Rendu « ligne » (libellé en petit + valeur en gras) au lieu du bouton classique
+  libelle?: string
+  // Pluriel affiché au-delà de 2 choix : « 3 types »
+  unite?: string
 }
 
-export function MultiSelect({ options, selected, onChange, placeholder }: MultiSelectProps) {
+export function MultiSelect({ options, selected, onChange, placeholder, libelle, unite }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false)
 
   function toggle(option: string) {
@@ -40,23 +44,32 @@ export function MultiSelect({ options, selected, onChange, placeholder }: MultiS
   const label =
     selected.length === 0
       ? placeholder
-      : selected.length === 1
-        ? selected[0]
-        : `${selected.length} sélectionnés`
+      : selected.length <= 2 || !unite
+        ? selected.length === 1 || !unite
+          ? selected.length === 1 ? selected[0] : `${selected.length} sélectionnés`
+          : selected.join(', ')
+        : `${selected.length} ${unite}`
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="outline"
-            className="w-full justify-between font-normal"
-          />
-        }
-      >
-        <span className="truncate text-left">{label}</span>
-        <ChevronDownIcon className="ml-2 shrink-0 opacity-50" />
-      </PopoverTrigger>
+      {libelle ? (
+        <PopoverTrigger
+          className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-filet px-4 py-2 text-left last:border-b-0"
+        >
+          <span className="min-w-0">
+            <span className="block text-xs text-texte-secondaire">{libelle}</span>
+            <span className="block truncate text-base font-bold text-encre">{label}</span>
+          </span>
+          <ChevronDownIcon aria-hidden className="size-4 shrink-0 text-texte-secondaire" />
+        </PopoverTrigger>
+      ) : (
+        <PopoverTrigger
+          render={<Button variant="outline" className="w-full justify-between font-normal" />}
+        >
+          <span className="truncate text-left">{label}</span>
+          <ChevronDownIcon className="ml-2 shrink-0 opacity-50" />
+        </PopoverTrigger>
+      )}
       <PopoverContent className="w-64 p-0" align="start">
         <Command>
           <CommandInput placeholder="Rechercher…" />

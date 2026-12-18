@@ -43,3 +43,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tests / redesign
+e2e/.sessions/
+.env.test.local
+docs/redesign/avant/
+docs/redesign/apres/
+test-results/
+playwright-report/

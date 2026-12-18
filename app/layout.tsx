@@ -1,18 +1,23 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Figtree, Fraunces } from 'next/font/google'
 import './globals.css'
 import { NavBar } from '@/components/layout/NavBar'
 import { sessionCourante } from '@/lib/auth'
 import { Toaster } from '@/components/ui/sonner'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Texte : Figtree. Titres : Fraunces (400 grands titres, 500 marque / sections / cartes).
+const figtree = Figtree({
+  variable: '--font-figtree',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
   subsets: ['latin'],
+  weight: ['400', '500'],
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -31,11 +36,11 @@ export default async function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${figtree.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background">
         <NavBar role={role} />
-        <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+        <main className={`flex-1 ${role === 'admin' ? 'pb-20 md:pb-0' : ''}`}>
           {children}
         </main>
         <Toaster richColors position="top-right" />

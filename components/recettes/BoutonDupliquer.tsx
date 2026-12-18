@@ -9,7 +9,8 @@ import { supabase } from '@/lib/supabase'
 import type { Recette } from '@/types'
 import { Button } from '@/components/ui/button'
 
-export function BoutonDupliquer({ recette }: { recette: Recette }) {
+// Logique de duplication (inchangée), utilisable depuis un bouton ou un menu
+export function useDupliquer(recette: Recette) {
   const router = useRouter()
   const [loading, setLoading] = React.useState(false)
 
@@ -69,6 +70,11 @@ export function BoutonDupliquer({ recette }: { recette: Recette }) {
     router.push(`/recettes/${nouvelleRecette.id}/modifier`)
   }
 
+  return { dupliquer, loading }
+}
+
+export function BoutonDupliquer({ recette }: { recette: Recette }) {
+  const { dupliquer, loading } = useDupliquer(recette)
   return (
     <Button variant="outline" size="sm" onClick={dupliquer} disabled={loading}>
       <CopyIcon className="size-4" />

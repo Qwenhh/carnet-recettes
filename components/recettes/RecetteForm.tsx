@@ -136,7 +136,7 @@ function recetteToSections(recette: Recette): SectionIngredient[] {
 
 function SectionTitre({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-4 text-base font-semibold text-foreground">{children}</h2>
+    <h2 className="mb-4 font-titre text-2xl font-medium text-foret">{children}</h2>
   )
 }
 
@@ -166,11 +166,11 @@ function SectionDivider({ nom, onRename, onDelete, showDelete, onDragStart, onDr
           value={nom}
           onChange={(e) => onRename(e.target.value)}
           placeholder="Nom de la section…"
-          className="h-7 w-44 text-xs font-semibold"
+          className="h-10 w-44 text-sm font-semibold"
         />
         {showDelete && (
-          <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={onDelete}>
-            <Trash2Icon className="size-3" />
+          <Button type="button" variant="ghost" size="icon" onClick={onDelete} aria-label="Supprimer la section">
+            <Trash2Icon className="size-4" />
           </Button>
         )}
       </div>
@@ -554,17 +554,21 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
   // ─── Rendu ────────────────────────────────────────────────────────────────
 
   return (
-    <form onSubmit={sauvegarder} className="mx-auto max-w-3xl space-y-8">
+    <form onSubmit={sauvegarder} data-bloc>
 
-      {/* Actions (haut) */}
-      <div className="sticky top-16 z-30 -mx-4 flex justify-end gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur supports-backdrop-filter:bg-background/60">
-        <Button type="button" variant="outline" onClick={() => router.back()}>
-          Annuler
-        </Button>
-        <Button type="submit" disabled={saving}>
-          {saving ? 'Sauvegarde…' : recette ? 'Mettre à jour' : 'Créer la recette'}
-        </Button>
+      {/* Barre d'actions collante (SPEC §3.6) */}
+      <div className="sticky top-0 z-30 bg-foret">
+        <div className="mx-auto flex max-w-[1216px] justify-end gap-3 px-4 pb-4 md:px-8">
+          <Button type="button" variant="contour-clair" onClick={() => router.back()}>
+            Annuler
+          </Button>
+          <Button type="submit" variant="jaune" disabled={saving}>
+            {saving ? 'Sauvegarde…' : recette ? 'Mettre à jour' : 'Créer la recette'}
+          </Button>
+        </div>
       </div>
+
+      <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 md:px-8">
 
       {/* Informations générales */}
       <section>
@@ -577,7 +581,6 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               value={form.titre}
               onChange={(e) => set('titre', e.target.value)}
               placeholder="Ex : Tartare de bar, condiment agrumes"
-              className="mt-1"
               required
             />
           </div>
@@ -595,13 +598,12 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               value={form.descriptif}
               onChange={(e) => set('descriptif', e.target.value)}
               placeholder="Description libre de la recette…"
-              className="mt-1"
               rows={3}
             />
           </div>
           <div>
             <Label>Photo</Label>
-            <div className="mt-1">
+            <div>
               {photoPreview ? (
                 <div className="relative w-full max-w-sm">
                   <img
@@ -613,7 +615,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute right-2 top-2 size-7 bg-background/90"
+                    className="absolute right-2 top-2 size-9 bg-background/90 pointer-coarse:size-11"
                     onClick={supprimerPhoto}
                     aria-label="Supprimer la photo"
                   >
@@ -653,7 +655,6 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                 value={form[id as keyof FormData] as string}
                 onChange={(e) => set(id as keyof FormData, e.target.value as never)}
                 placeholder={placeholder}
-                className="mt-1"
               />
             </div>
           ))}
@@ -667,7 +668,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
         <SectionTitre>Classification</SectionTitre>
         <div className="space-y-4">
           <div>
-            <Label className="mb-2 block">Saisons</Label>
+            <Label>Saisons</Label>
             <div className="flex flex-wrap gap-2">
               {SAISONS.map((s) => (
                 <Button
@@ -685,7 +686,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label className="mb-1 block">Types de plat</Label>
+              <Label>Types de plat</Label>
               <MultiSelect
                 options={opts.types_plat}
                 selected={form.types_plat}
@@ -694,7 +695,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               />
             </div>
             <div>
-              <Label className="mb-1 block">Contraintes alimentaires</Label>
+              <Label>Contraintes alimentaires</Label>
               <MultiSelect
                 options={opts.contraintes_alimentaires}
                 selected={form.contraintes_alimentaires}
@@ -703,7 +704,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               />
             </div>
             <div>
-              <Label className="mb-1 block">Allergènes</Label>
+              <Label>Allergènes</Label>
               <MultiSelect
                 options={opts.allergenes}
                 selected={form.allergenes}
@@ -773,7 +774,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                     placeholder="Unité"
                     className="w-24"
                   />
-                  <Button type="button" variant="ghost" size="icon" onClick={() => supprimerIngredient(si, ii)}>
+                  <Button type="button" variant="ghost" size="icon" onClick={() => supprimerIngredient(si, ii)} aria-label="Supprimer l'ingrédient">
                     <Trash2Icon className="size-4 text-muted-foreground" />
                   </Button>
                 </div>
@@ -887,7 +888,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                   >
                     <GripVerticalIcon className="size-4 text-muted-foreground" />
                   </span>
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground mt-2">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foret text-sm font-bold text-white mt-2">
                     {ei + 1}
                   </span>
                   <Textarea
@@ -902,6 +903,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                     variant="ghost"
                     size="icon"
                     onClick={() => supprimerEtape(si, ei)}
+                    aria-label="Supprimer l'étape"
                     className="mt-1"
                   >
                     <Trash2Icon className="size-4 text-muted-foreground" />
@@ -936,7 +938,6 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               value={form.materiel}
               onChange={(e) => set('materiel', e.target.value)}
               placeholder="Ex : mixeur plongeant, poche pâtissière, plaque de cuisson…"
-              className="mt-1"
               rows={2}
             />
           </div>
@@ -947,7 +948,6 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               value={form.conservation}
               onChange={(e) => set('conservation', e.target.value)}
               placeholder="Ex : 3 jours au frais, à consommer dans les 24h…"
-              className="mt-1"
               rows={2}
             />
           </div>
@@ -958,7 +958,6 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               value={form.conseils}
               onChange={(e) => set('conseils', e.target.value)}
               placeholder="Conseil du chef, objectifs techniques, concept pédagogique…"
-              className="mt-1"
               rows={3}
             />
           </div>
@@ -978,6 +977,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
           rows={4}
         />
       </section>
+      </div>
     </form>
   )
 }

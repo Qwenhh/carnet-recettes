@@ -1,20 +1,24 @@
 import Link from 'next/link'
 import { ArrowLeftIcon } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
+import { EnteteVert } from '@/components/layout/EnteteVert'
 import { RecetteForm } from '@/components/recettes/RecetteForm'
 
 export default function PageNouvelleRecette() {
   return (
-    <div>
-      <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="sm" render={<Link href="/" />}>
-          <ArrowLeftIcon className="size-4" />
-          Retour
-        </Button>
-        <h1 className="text-2xl font-semibold">Nouvelle recette</h1>
-      </div>
+    <>
+      <EnteteVert
+        titre="Nouvelle recette"
+        retour={
+          <Link href="/" className="mb-2 flex min-h-11 w-fit items-center gap-2 text-sm text-sur-vert hover:text-white">
+            <ArrowLeftIcon className="size-4" aria-hidden />
+            Retour
+          </Link>
+        }
+        // La barre d'actions collante du formulaire prolonge ce bandeau
+        className="pb-2! md:pb-3!"
+      />
       <RecetteForm />
-    </div>
+    </>
   )
 }

@@ -1,6 +1,8 @@
 'use client'
 
 import * as React from 'react'
+import { LienRetourGestion } from '@/components/layout/LienRetourGestion'
+import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
 import { PlusIcon, CopyIcon, Share2Icon, PencilIcon, SearchIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -360,25 +362,24 @@ export default function PageAcces() {
   // ── Rendu ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Accès invités</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Chaque accès a son propre code. La personne le saisit sur la page de connexion et ne voit que les
-            recettes que vous avez cochées, en lecture seule.
-          </p>
-        </div>
-        <Button onClick={() => setCreationOuverte(true)} className="shrink-0">
-          <PlusIcon className="size-4" />
-          Nouvel accès
-        </Button>
-      </div>
+    <>
+      <EnteteVert
+        titre="Accès invités"
+        retour={<LienRetourGestion surVert />}
+        sousTitre="Chaque accès a son propre code. La personne le saisit sur la page de connexion et ne voit que les recettes que vous avez cochées, en lecture seule."
+        actions={
+          <Button variant="jaune" size="lg" onClick={() => setCreationOuverte(true)}>
+            <PlusIcon className="size-5" />
+            Nouvel accès
+          </Button>
+        }
+      />
 
+      <Conteneur className="flex flex-col gap-6">
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-muted" />
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-brume" />
           ))}
         </div>
       ) : erreurChargement ? (
@@ -401,15 +402,15 @@ export default function PageAcces() {
             return (
               <li
                 key={a.id}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-filet bg-white p-4 md:flex-row md:items-center md:justify-between md:gap-6"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="break-words font-semibold">{a.nom}</span>
+                    <span className="break-words font-titre text-xl font-medium">{a.nom}</span>
                     {!a.actif ? (
                       <Badge variant="outline">Désactivé</Badge>
                     ) : estExpire(a) ? (
-                      <Badge variant="destructive">Expiré</Badge>
+                      <Badge className="bg-peche text-peche-texte">Expiré</Badge>
                     ) : (
                       <Badge variant="default">Actif</Badge>
                     )}
@@ -425,10 +426,12 @@ export default function PageAcces() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-sm tracking-wider">
+                <div className="flex flex-col gap-2 md:shrink-0 md:flex-row md:flex-nowrap md:items-center">
+                  <code className="w-fit rounded-md bg-sauge-doux px-2.5 py-1 font-mono text-sm tracking-wider">
                     {formaterCode(a.code)}
                   </code>
+                  {/* Téléphone : 3 boutons à parts égales. Ordinateur : une seule ligne, jamais coupée. */}
+                  <div className="grid grid-cols-3 gap-2 md:flex md:flex-nowrap [&>button]:px-2 md:[&>button]:px-3.5">
                   <Button variant="outline" size="sm" onClick={() => copier(a.code)}>
                     <CopyIcon className="size-4" />
                     Copier
@@ -441,6 +444,7 @@ export default function PageAcces() {
                     <PencilIcon className="size-4" />
                     Modifier
                   </Button>
+                  </div>
                 </div>
               </li>
             )
@@ -500,8 +504,8 @@ export default function PageAcces() {
 
                 <div>
                   <Label>Code d'accès</Label>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-sm tracking-wider">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <code className="rounded-md bg-sauge-doux px-2.5 py-1 font-mono text-sm tracking-wider">
                       {formaterCode(edition.code)}
                     </code>
                     <Button type="button" variant="outline" size="sm" onClick={() => copier(edition.code)}>
@@ -548,7 +552,7 @@ export default function PageAcces() {
 
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <Label>
+                    <Label className="mb-0">
                       Recettes partagées ({selection.size} sur {recettes.length})
                     </Label>
                     <div className="flex flex-wrap gap-2">
@@ -575,7 +579,7 @@ export default function PageAcces() {
                     <select
                       value={triRecettes}
                       onChange={(e) => setTriRecettes(e.target.value as TriRecettes)}
-                      className="h-8 cursor-pointer rounded-lg border border-input bg-background px-2 text-sm"
+                      className="h-11 cursor-pointer rounded-[10px] border border-input bg-card px-3 text-base"
                       aria-label="Trier les recettes"
                     >
                       <option value="recent">Plus récent</option>
@@ -663,6 +667,7 @@ export default function PageAcces() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+      </Conteneur>
+    </>
   )
 }
