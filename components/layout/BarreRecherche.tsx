@@ -24,9 +24,10 @@ export function BarreRecherche<T extends string>({
   recherche: string
   onRecherche: (v: string) => void
   placeholder?: string
-  tri: T
-  onTri: (v: T) => void
-  optionsTri: OptionTri<T>[]
+  // Tri facultatif (absent = barre de recherche seule, ex. page Ingrédients)
+  tri?: T
+  onTri?: (v: T) => void
+  optionsTri?: OptionTri<T>[]
   children?: React.ReactNode
 }) {
   return (
@@ -43,9 +44,10 @@ export function BarreRecherche<T extends string>({
         />
       </div>
 
-      <span aria-hidden className="hidden h-7 w-px bg-trait md:block" />
+      {optionsTri && <span aria-hidden className="hidden h-7 w-px bg-trait md:block" />}
 
       <div className="flex gap-2 md:contents">
+        {optionsTri && tri !== undefined && onTri && (
         <div className="relative flex min-w-0 flex-1 items-center md:flex-none">
           <ArrowUpDownIcon aria-hidden className="pointer-events-none absolute left-4 size-4 text-white md:hidden" />
           <span aria-hidden className="pointer-events-none mr-1 hidden pl-4 text-texte-secondaire md:inline">Trier par</span>
@@ -61,6 +63,7 @@ export function BarreRecherche<T extends string>({
           </select>
           <ChevronDownIcon aria-hidden className="pointer-events-none absolute right-3 hidden size-4 text-foret md:block" />
         </div>
+        )}
         {children}
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { LienRetourGestion } from '@/components/layout/LienRetourGestion'
+import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
 import { UploadIcon, CheckCircleIcon, AlertCircleIcon, FileJsonIcon, ChevronDownIcon, DownloadIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -390,28 +391,25 @@ export default function PageImport() {
   const nbErreur = resultats.filter((r) => r.etat === 'erreur').length
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <LienRetourGestion />
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="mb-1 text-2xl font-semibold">Import / Export</h1>
-          <p className="text-sm text-muted-foreground">
-            Analysez vos photos avec Claude, collez le JSON ici, importez.
-          </p>
-        </div>
-        <a href="/api/export" download>
-          <Button variant="outline">
+    <>
+      <EnteteVert
+        titre="Import / Export"
+        retour={<LienRetourGestion surVert />}
+        sousTitre="Analysez vos photos avec Claude, collez le JSON ici, importez."
+        actions={
+          <Button variant="contour-clair" render={<a href="/api/export" download />}>
             <DownloadIcon className="size-4" />
             Exporter la BDD
           </Button>
-        </a>
-      </div>
+        }
+      />
 
+      <Conteneur className="max-w-3xl">
       {/* Workflow */}
-      <section className="mb-6 rounded-xl border border-border bg-card p-5">
+      <section className="mb-6 rounded-xl border border-filet bg-white p-5">
         <div className="flex items-center gap-2 mb-4">
-          <FileJsonIcon className="size-4 text-primary" />
-          <span className="font-medium">Workflow d'import</span>
+          <FileJsonIcon className="size-5 text-foret" />
+          <h2 className="font-titre text-xl font-medium text-foret">Workflow d'import</h2>
         </div>
 
         <ol className="space-y-3">
@@ -438,12 +436,12 @@ export default function PageImport() {
             },
           ].map(({ n, titre, detail }) => (
             <li key={n} className="flex gap-3">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foret text-sm font-bold text-white">
                 {n}
               </span>
               <div>
-                <p className="text-sm font-medium">{titre}</p>
-                <p className="text-xs text-muted-foreground">{detail}</p>
+                <p className="text-base font-semibold">{titre}</p>
+                <p className="text-sm text-texte-secondaire">{detail}</p>
               </div>
             </li>
           ))}
@@ -477,19 +475,20 @@ export default function PageImport() {
 
       {/* Zone JSON */}
       <section className="mb-4">
-        <div className="mb-1 flex items-center justify-between">
-          <label className="text-sm font-medium">JSON retourné par Claude</label>
+        <div className="mb-2 flex items-center justify-between">
+          <label htmlFor="json-import" className="text-[0.9375rem] font-bold">JSON retourné par Claude</label>
           {json.trim() && (
             <button
               type="button"
               onClick={() => setJson('')}
-              className="text-xs text-muted-foreground hover:text-foreground"
+              className="min-h-11 text-sm text-texte-secondaire underline hover:text-foreground"
             >
               Effacer
             </button>
           )}
         </div>
         <Textarea
+          id="json-import"
           value={json}
           onChange={(e) => setJson(e.target.value)}
           placeholder={'[\n  {\n    "titre": "Ma recette",\n    ...\n  }\n]'}
@@ -510,7 +509,7 @@ export default function PageImport() {
 
       {/* Résultats */}
       {resultats.length > 0 && (
-        <section className="mt-6 rounded-xl border border-border bg-card p-4">
+        <section className="mt-6 rounded-xl border border-filet bg-white p-4">
           <div className="mb-3 flex items-center gap-3">
             <span className="font-medium text-sm">Résultats</span>
             {nbOk > 0 && <Badge variant="default">{nbOk} importée{nbOk > 1 ? 's' : ''}</Badge>}
@@ -530,6 +529,7 @@ export default function PageImport() {
           </ul>
         </section>
       )}
-    </div>
+      </Conteneur>
+    </>
   )
 }

@@ -18,6 +18,7 @@ create table public.listes_reference (
               'type_plat',
               'famille_ingredient'
             )),
+  couleur   text,  -- couleur d'affichage (types de plat uniquement), ex. '#F4E0C8' — migration supabase/migrations/20261218_couleur_type_plat.sql
   created_at timestamptz default now(),
   unique (nom, type)
 );

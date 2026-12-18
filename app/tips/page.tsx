@@ -1,17 +1,17 @@
 'use client'
 
-import { SelectTri } from '@/components/ui/select-natif'
 import * as React from 'react'
-import { PlusIcon, SearchIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { PlusIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { supabase } from '@/lib/supabase'
 import type { Tip } from '@/types'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { BarreRecherche } from '@/components/layout/BarreRecherche'
+import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
+import { Input } from '@/components/ui/input'
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,9 @@ import {
 
 const PER_PAGE = 12
 
+// Couleurs de fond décoratives des cartes (prises en rotation, sans signification) — SPEC §3.7
+const COULEURS_TIPS = ['#F4E0C8', '#DCE7D3', '#F3E5BD', '#D3E3E3']
+
 type Tri = 'recent' | 'ancien' | 'alpha'
 
 const TRIS: { value: Tri; label: string }[] = [
@@ -51,7 +54,7 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 function CardSkeleton() {
-  return <div className="h-36 animate-pulse rounded-xl border border-border bg-muted" />
+  return <div className="h-36 animate-pulse rounded-lg bg-brume" />
 }
 
 export default function PageTips() {
@@ -161,40 +164,23 @@ export default function PageTips() {
   // ── Rendu ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-semibold">Tips</h1>
-        <Button onClick={() => setCreationOuverte(true)}>
-          <PlusIcon className="size-4" />
-          Nouveau tip
-        </Button>
-      </div>
+    <>
+      <EnteteVert
+        titre="Tips"
+        actions={
+          <Button variant="jaune" size="lg" onClick={() => setCreationOuverte(true)}>
+            <PlusIcon className="size-5" />
+            Nouveau tip
+          </Button>
+        }
+      >
+        <BarreRecherche recherche={recherche} onRecherche={setRecherche} placeholder="Rechercher un tip…" tri={tri} onTri={setTri} optionsTri={TRIS} />
+      </EnteteVert>
 
-      {/* Recherche + Tri */}
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher un tip…"
-            value={recherche}
-            onChange={(e) => setRecherche(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-
-        <SelectTri
-            value={tri}
-            onChange={(e) => setTri(e.target.value as Tri)}>
-            {TRIS.map(({ value, label }) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </SelectTri>
-      </div>
-
+      <Conteneur className="flex flex-col gap-6">
       {/* Grille */}
       {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 min-[900px]:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => <CardSkeleton key={i} />)}
         </div>
       ) : tips.length === 0 ? (
@@ -205,22 +191,20 @@ export default function PageTips() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {tips.map((tip) => (
-              <Card
+          <div className="grid grid-cols-2 gap-4 min-[900px]:grid-cols-4">
+            {tips.map((tip, i) => (
+              <button
                 key={tip.id}
-                className="min-w-0 cursor-pointer transition-shadow hover:shadow-md hover:ring-primary/30"
+                type="button"
                 onClick={() => ouvrirTip(tip)}
+                style={{ backgroundColor: COULEURS_TIPS[i % COULEURS_TIPS.length] }}
+                className="flex min-h-36 min-w-0 flex-col gap-2 rounded-lg p-4 text-left text-encre transition-[filter] hover:brightness-[0.97]"
               >
-                <CardHeader className="min-w-0">
-                  <CardTitle className="min-w-0 break-all font-semibold leading-snug">{tip.titre}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="line-clamp-4 whitespace-pre-wrap text-sm text-muted-foreground">
-                    {tip.contenu || 'Aucune description.'}
-                  </p>
-                </CardContent>
-              </Card>
+                <h3 className="font-titre text-xl font-medium leading-snug [overflow-wrap:anywhere]">{tip.titre}</h3>
+                <p className="line-clamp-4 whitespace-pre-wrap text-sm text-encre/80">
+                  {tip.contenu || 'Aucune description.'}
+                </p>
+              </button>
             ))}
           </div>
 
@@ -252,7 +236,6 @@ export default function PageTips() {
                 value={nouveauTitre}
                 onChange={(e) => setNouveauTitre(e.target.value)}
                 placeholder="Ex : Bien émulsionner une vinaigrette"
-                className="mt-1"
                 autoFocus
               />
             </div>
@@ -263,7 +246,6 @@ export default function PageTips() {
                 value={nouveauContenu}
                 onChange={(e) => setNouveauContenu(e.target.value)}
                 placeholder="Détaillez votre astuce…"
-                className="mt-1"
                 rows={6}
               />
             </div>
@@ -293,7 +275,6 @@ export default function PageTips() {
                       id="edition-titre"
                       value={editionTitre}
                       onChange={(e) => setEditionTitre(e.target.value)}
-                      className="mt-1"
                       autoFocus
                     />
                   </div>
@@ -303,7 +284,6 @@ export default function PageTips() {
                       id="edition-contenu"
                       value={editionContenu}
                       onChange={(e) => setEditionContenu(e.target.value)}
-                      className="mt-1"
                       rows={6}
                     />
                   </div>
@@ -327,8 +307,7 @@ export default function PageTips() {
                 </p>
                 <DialogFooter>
                   <Button
-                    variant="outline"
-                    className="text-destructive hover:text-destructive"
+                    variant="destructive"
                     onClick={() => setTipASupprimer(tipSelectionne)}
                   >
                     <Trash2Icon className="size-4" />
@@ -362,6 +341,7 @@ export default function PageTips() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+      </Conteneur>
+    </>
   )
 }

@@ -65,8 +65,8 @@ Plat → Pêche · Entrée → Vert tendre · Dessert → Jaune · Base → Rose
 Un type sans couleur (ou un nouveau type) prend la **première couleur de la palette pas encore utilisée** ; si toutes sont prises, Pêche.
 
 ### Typographie
-- **Titres** : *Young Serif* (400). **Texte** : *Figtree* (400, 500, 600). Les charger avec `next/font/google` dans `app/layout.tsx` (remplacer Geist).
-- **Corriger le bug actuel** : dans `globals.css`, `--font-sans: var(--font-sans);` se référence lui-même, ce qui fait tomber le navigateur sur une police à empattements par défaut. Brancher `--font-sans` sur la variable de Figtree et créer `--font-titre` pour Young Serif.
+- **Titres** : *Fraunces* (400 pour les grands titres de page ; 500 pour « Carnet de recettes », les titres de section et les titres de carte) — remplace Fraunces, voir §8. **Texte** : *Figtree* (400, 500, 600). Les charger avec `next/font/google` dans `app/layout.tsx` (remplacer Geist).
+- **Corriger le bug actuel** : dans `globals.css`, `--font-sans: var(--font-sans);` se référence lui-même, ce qui fait tomber le navigateur sur une police à empattements par défaut. Brancher `--font-sans` sur la variable de Figtree et créer `--font-titre` pour Fraunces.
 - Tailles indicatives : titre de page 56 px (ordinateur) / 36 px (téléphone) ; titre de carte 27 px / 30 px ; texte courant 16–17 px ; jamais en dessous de 14 px.
 
 ### Mise en page
@@ -80,7 +80,7 @@ Un type sans couleur (ou un nouveau type) prend la **première couleur de la pal
 ## 2. Composants communs
 
 ### 2.1 En-tête vert forêt (toutes les pages de Léah)
-- Bandeau `#2A6353` en haut, sur toute la largeur. Il contient : le nom « Carnet de recettes » (Young Serif, blanc), la navigation, puis le **titre de la page** et ses actions principales. Le contenu de la page commence sous le bandeau, sur fond crème.
+- Bandeau `#2A6353` en haut, sur toute la largeur. Il contient : le nom « Carnet de recettes » (Fraunces, blanc), la navigation, puis le **titre de la page** et ses actions principales. Le contenu de la page commence sous le bandeau, sur fond crème.
 - **Ordinateur** : navigation à droite : `Recettes · Tips · Ingrédients · Gestion ⌄`. Lien actif en blanc gras, les autres en `#CFE0D6`.
 - **Téléphone** : la navigation passe dans une **barre d'onglets fixe en bas** à 4 onglets avec icône + libellé : Recettes, Tips, Ingrédients, Gestion. L'en-tête vert ne garde que le titre et les actions.
 - Le bandeau n'est **pas collant** au défilement (sauf la barre d'actions du formulaire, §3.6).
@@ -100,14 +100,14 @@ Mêmes filtres et mêmes valeurs qu'aujourd'hui (`components/filtres/PanneauFilt
 - **Temps** : deux curseurs fins (Préparation, Cuisson), valeur affichée à droite : « Sans limite » ou « Jusqu'à 45 min ».
 - **Nombre de personnes** : contrôle segmenté 1–2 / 4–6 / 8–10 / 10+.
 - **Réinitialiser** : garder le bouton existant ; sur ordinateur, lien « Tout effacer » à droite du titre « Filtres » quand au moins un filtre est actif.
-- **Ordinateur** : colonne fixe de 284 px à gauche des cartes, sans boîte autour, titre « Filtres » en Young Serif.
+- **Ordinateur** : colonne fixe de 284 px à gauche des cartes, sans boîte autour, titre « Filtres » en Fraunces.
 - **Téléphone** : panneau plein écran (feuille) ouvert par le bouton Filtres, titre « Filtres » + croix, pied fixe « Tout effacer » / « Voir N recettes ».
 - Conserver : le comptage des filtres actifs, le debounce, la sauvegarde de l'état (recherche, tri, filtres, page) dans `sessionStorage` au retour d'une fiche.
 
 ### 2.5 Carte recette
 - Fond = couleur du premier type de plat (§1), arrondi 8 px, pas d'ombre, padding 16–18 px, hauteur minimale ~226 px.
 - Ligne du haut : type(s) de plat à gauche (« Plat, Sandwich ») ; à droite « ✓ Vérifiée » (vert profond, gras) ou « À vérifier » (gris). **Les invités ne voient pas « À vérifier »** (seulement « Vérifiée »).
-- Titre en Young Serif.
+- Titre en Fraunces.
 - En bas à gauche : « 1 h · 6 pers. », puis la saison si renseignée, puis « Contient : gluten, soja » (allergènes en minuscules) — chaque ligne masquée si vide.
 - En bas à droite : petit dessin facultatif (§5, lot 8). Sans dessin, la carte reste telle quelle.
 - Grille : 3 colonnes sur ordinateur (avec la colonne filtres), 4 colonnes pour l'accueil invité ; 1 colonne sur téléphone.
@@ -139,14 +139,14 @@ Pour chaque écran : capture de référence entre parenthèses. Ce qui n'est pas
 - **En-tête vert forêt** contenant : lien « ← Recettes », actions (Fiche technique, Fiche ingrédients, Modifier, « ⋯ » qui ouvre Dupliquer / Supprimer), le **titre** en très grand (blanc), le descriptif, puis une ligne « Plat · **1 h de préparation** (jaune) · ✓ Recette vérifiée ».
 - **Encadré Allergènes** (§4.3) sous cette ligne, dans l'en-tête.
 - Dessin facultatif à droite du titre (lot 8).
-- **Ordinateur** : deux colonnes sous l'en-tête. À gauche (fond `#FDFCF8`, ~300 px) : **Ingrédients** avec le réglage des personnes (− [6] +), les quantités en vert forêt gras alignées en colonne, les sections d'ingrédients (« Pâte à tempura »…) en petit titre vert ; puis **Matériel**. À droite (fond crème) : **Préparation** avec étapes numérotées en Young Serif, filets entre les étapes ; puis **Conseils** et **Déclinaisons** côte à côte.
+- **Ordinateur** : deux colonnes sous l'en-tête. À gauche (fond `#FDFCF8`, ~300 px) : **Ingrédients** avec le réglage des personnes (− [6] +), les quantités en vert forêt gras alignées en colonne, les sections d'ingrédients (« Pâte à tempura »…) en petit titre vert ; puis **Matériel**. À droite (fond crème) : **Préparation** avec étapes numérotées en Fraunces, filets entre les étapes ; puis **Conseils** et **Déclinaisons** côte à côte.
 - **Téléphone** : en-tête compact (← Recettes, Modifier, ⋯), puis deux onglets ancrés « Ingrédients | Préparation » qui font défiler vers la section ; contenu en une colonne. Le « ⋯ » ouvre une feuille du bas : Fiche technique, Fiche ingrédients, Dupliquer, Supprimer (en rouge) (`03`).
 - **Pas d'étape surlignée**, pas de mode pas à pas.
 - Garder toutes les informations actuelles : temps (préparation, cuisson, repos), couverts, saison, régime/contraintes, conservation, matériel, conseils, déclinaisons, statut vérifié, photo si présente. **Masquer tout bloc vide** (comportement actuel).
 - Ajustement des quantités (`IngredientsAjustables`, `lib/portions.ts`) : logique inchangée, seulement restylée.
 
 ### 3.3 Connexion (`04`, `05`)
-- Ordinateur : moitié gauche sauge `#CFDCD2` avec 6 dessins de légumes (reprendre les SVG de `A-Connexion.dc.html`) ; moitié droite crème : « Carnet de recettes » (Young Serif, grand), « Les recettes de Léah », libellé « Entrez votre code d'accès », champ (placeholder `XXXX-XXXX`, bouton œil pour afficher), bouton vert « Entrer ».
+- Ordinateur : moitié gauche sauge `#CFDCD2` avec 6 dessins de légumes (reprendre les SVG de `A-Connexion.dc.html`) ; moitié droite crème : « Carnet de recettes » (Fraunces, grand), « Les recettes de Léah », libellé « Entrez votre code d'accès », champ (placeholder `XXXX-XXXX`, bouton œil pour afficher), bouton vert « Entrer ».
 - Téléphone : bandeau sauge en haut avec 3 dessins (**mangue, piments, carottes** — demandé par Léah), puis le même formulaire.
 - **Supprimer** les deux phrases d'explication actuelles (« Léah vous l'a envoyé… » et « Vous êtes Léah ? … »).
 - Le champ unique accepte toujours le code invité **ou** le mot de passe de Léah (logique `/api/login` inchangée). Message d'erreur : garder le texte actuel, en rouge sous le champ, champ bordé de rouge (`A-Connexion-Erreur`).
@@ -162,11 +162,11 @@ Pour chaque écran : capture de référence entre parenthèses. Ce qui n'est pas
 ### 3.6 Formulaire de recette (`05`, `06`, `07`)
 - **Ne rien changer à la structure** (`components/recettes/RecetteForm.tsx`) : mêmes sections (Informations générales, Temps & couverts, Classification, Ingrédients, Préparation, Infos complémentaires, Déclinaisons & alternatives), même ordre, mêmes champs, mêmes libellés, mêmes gestes (glisser-déposer, ajout de section, autocomplétion d'ingrédient, pré-cochage des allergènes…).
 - En-tête vert : « ← Retour », titre « Modifier la recette » / « Nouvelle recette », barre d'actions **collante** en haut : « Annuler » (secondaire) + « Mettre à jour » / « Créer la recette » (jaune).
-- Titres de section en Young Serif vert forêt, champs restylés, numéros d'étape dans un rond vert.
+- Titres de section en Fraunces vert forêt, champs restylés, numéros d'étape dans un rond vert.
 
 ### 3.7 Tips (`12`)
 - En-tête vert : « Tips », bouton jaune « + Nouveau tip », recherche (« Rechercher un tip… ») + tri.
-- Cartes en grille (4 colonnes ordinateur, 2 téléphone), titre Young Serif + début du texte. Couleurs de fond **décoratives** prises en rotation dans Pêche / Vert tendre / Jaune / Lagon (pas de sens).
+- Cartes en grille (4 colonnes ordinateur, 2 téléphone), titre Fraunces + début du texte. Couleurs de fond **décoratives** prises en rotation dans Pêche / Vert tendre / Jaune / Lagon (pas de sens).
 - Création/modification/suppression : dialogues existants, restylés.
 
 ### 3.8 Ingrédients (`13`)
@@ -177,7 +177,7 @@ Pour chaque écran : capture de référence entre parenthèses. Ce qui n'est pas
 
 ### 3.9 Accès invités (`08`)
 - En-tête vert : « Accès invités », le texte d'explication actuel, bouton jaune « + Nouvel accès ».
-- Une carte blanche par accès : nom (Young Serif) + badge « Actif » (vert) ou « Expiré » (pêche) ; « N recettes partagées · expire le … » ; « Dernière connexion : … » ou « Jamais utilisé » ; le **code** en police à chasse fixe sur fond sauge ; boutons Copier, Partager (désactivé si expiré), Modifier.
+- Une carte blanche par accès : nom (Fraunces) + badge « Actif » (vert) ou « Expiré » (pêche) ; « N recettes partagées · expire le … » ; « Dernière connexion : … » ou « Jamais utilisé » ; le **code** en police à chasse fixe sur fond sauge ; boutons Copier, Partager (désactivé si expiré), Modifier.
 - Toutes les fonctions actuelles restent (création, modification, choix des recettes, expiration, partage, suppression).
 
 ### 3.10 Import / Export (`09`)
@@ -223,7 +223,7 @@ Aujourd'hui la barre de navigation a 6 entrées + Déconnexion. On regroupe :
 - La couleur est utilisée partout où une carte recette est affichée (Léah et invités).
 
 ### 4.3 Encadré « Allergènes » sur la fiche
-- Dans l'en-tête de la fiche : encadré pêche `#F8DDC6`, texte `#7A3412` : icône ⚠ + « Allergènes » puis une pastille par allergène (fond `#7A3412`, texte blanc, gras).
+- Dans l'en-tête de la fiche : encadré pêche `#F8DDC6`, texte `#7A3412`, **discret** (retouche de Léah, §8) : icône ⚠ puis **une seule ligne de texte** « **Allergènes :** céleri, lait, sulfites, moutarde, gluten » (« Allergènes : » en gras, liste en minuscules, sans pastilles). L'encadré prend la **largeur de son contenu**, pas toute la largeur (il passe à la ligne si le texte est long).
 - Source : les allergènes de la recette, tels qu'aujourd'hui.
 - Si la recette n'a aucun allergène renseigné : **ne pas afficher l'encadré** (ne jamais écrire « sans allergène », les données importées ne sont pas toutes vérifiées).
 
@@ -321,10 +321,10 @@ Pas de plan détaillé avant de commencer, pas de reformulation de la spec.
 
 ## 8. Retouches demandées par Léah
 
-> **À compléter par Quentin avant le lot 9** (Léah a validé avec quelques modifications mineures).
+> Retouches validées par Léah, à faire au lot 9.
 
-- …
-- …
+- **Police des titres** : remplacer *Young Serif* par *Fraunces* (`next/font/google`), partout où Young Serif est utilisé. Poids 400 pour les grands titres de page ; poids 500 pour « Carnet de recettes » (marque, connexion), les titres de section et les titres de carte. Vérifier qu'aucun titre long ne déborde (cartes, fiche).
+- **Encadré Allergènes (fiche)** : plus discret — voir §4.3 (une ligne de texte, pas de pastilles, largeur du contenu, masqué s'il n'y a aucun allergène).
 
 ---
 
