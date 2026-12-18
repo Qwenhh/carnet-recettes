@@ -7,17 +7,19 @@ export function EnteteVert({
   sousTitre,
   actions,
   retour,
+  className,
   children,
 }: {
   titre: React.ReactNode
   sousTitre?: React.ReactNode
   actions?: React.ReactNode
   retour?: React.ReactNode
+  className?: string
   children?: React.ReactNode
 }) {
   return (
     <section data-bloc className="bg-foret text-white">
-      <div className="mx-auto max-w-[1216px] px-4 pt-5 pb-6 md:px-8 md:pt-6 md:pb-8">
+      <div className={`mx-auto max-w-[1216px] px-4 pt-5 pb-6 md:px-8 md:pt-6 md:pb-8 ${className ?? ''}`}>
         {retour}
         <div className="flex items-start justify-between gap-4">
           <h1 className="font-titre text-4xl leading-[1.05] md:text-[56px]">{titre}</h1>

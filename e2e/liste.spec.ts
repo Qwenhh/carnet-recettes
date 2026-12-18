@@ -92,6 +92,7 @@ test.describe('liste des recettes (Léah)', () => {
     await zone.getByRole('button', { name: /Aucune contrainte/ }).click()
     await expect(page.getByPlaceholder('Rechercher…')).toBeVisible()
     await page.keyboard.press('Escape')
+    await expect(page.getByPlaceholder('Rechercher…')).toBeHidden() // attend la fin de l'animation de fermeture
     await zone.getByRole('button', { name: /Aucun allergène exclu/ }).click()
     await expect(page.getByPlaceholder('Rechercher…')).toBeVisible()
     await page.keyboard.press('Escape')
