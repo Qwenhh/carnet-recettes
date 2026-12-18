@@ -40,6 +40,11 @@ const buttonVariants = cva(
   }
 )
 
+// Un bouton rendu comme lien (<Link>, <a>) garde le rôle « link » (et non « button »)
+function renduEstUnLien(render: ButtonPrimitive.Props["render"]): boolean {
+  return typeof render === "object" && render !== null && "props" in render && (render.props as { href?: string }).href !== undefined
+}
+
 function Button({
   className,
   variant = "default",
@@ -49,6 +54,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
+      {...(props.render ? { nativeButton: false, role: renduEstUnLien(props.render) ? "link" : undefined } : {})}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

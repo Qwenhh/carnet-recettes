@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { Slider } from '@/components/ui/slider'
+import { compterFiltresActifs } from '@/lib/filtres'
 import { MultiSelect } from '@/components/filtres/MultiSelect'
 
 interface Props {
@@ -47,19 +48,6 @@ const OPTIONS_VERIFICATION: { label: string; value: FiltreVerification }[] = [
   { label: 'Vérifiées',        value: 'verifiees' },
   { label: 'Non vérifiées',    value: 'non_verifiees' },
 ]
-
-function compterFiltresActifs(filtres: FiltresRecettes): number {
-  let n = 0
-  if (filtres.saisons.length) n++
-  if (filtres.types_plat.length) n++
-  if (filtres.contraintes_alimentaires.length) n++
-  if (filtres.allergenes_exclure.length) n++
-  if (filtres.temps_preparation_max < 240) n++
-  if (filtres.temps_cuisson_max < 240) n++
-  if (filtres.nb_personnes_tranche) n++
-  if (filtres.verification !== 'toutes') n++
-  return n
-}
 
 function ContenuFiltres({ filtres, onChange, options, nbResultats }: Props) {
   const nbActifs = compterFiltresActifs(filtres)

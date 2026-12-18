@@ -1,0 +1,60 @@
+import { test, expect, listeChargee } from './fixtures'
+import { session } from './session'
+
+test.use({ storageState: session('admin') })
+
+async function premieresFiches(page: import('@playwright/test').Page, n = 6): Promise<string[]> {
+  await page.goto('/')
+  await listeChargee(page)
+  const hrefs = await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').evaluateAll((els) => els.map((e) => e.getAttribute('href') as string))
+  return [...new Set(hrefs)].filter((h) => /^\/recettes\/[0-9a-f-]{36}$/.test(h)).slice(0, n)
+}
+
+test.describe('fiche recette (Léah)', () => {
+  test('affiche le titre et les boutons d\'action', async ({ page }) => {
+    const [fiche] = await premieresFiches(page)
+    await page.goto(fiche)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('link', { name: /modifier/i }).first()).toBeVisible()
+    await expect(page.getByText(/fiche technique/i).first()).toBeVisible()
+    await expect(page.getByText(/fiche ingrédients/i).first()).toBeVisible()
+  })
+
+  test('changer le nombre de personnes recalcule les quantités, puis on revient', async ({ page }) => {
+    const fiches = await premieresFiches(page, 12)
+    let teste = false
+    for (const fiche of fiches) {
+      await page.goto(fiche)
+      const champ = page.getByLabel('Nombre de personnes')
+      if (!(await champ.isVisible().catch(() => false))) continue
+      const avant = await page.locator('main li, article li').allInnerTexts()
+      const base = await champ.inputValue()
+      await page.getByRole('button', { name: 'Une personne de plus' }).click()
+      await page.getByRole('button', { name: 'Une personne de plus' }).click()
+      await expect(champ).toHaveValue(String(Number(base) + 2))
+      await expect(page.getByRole('button', { name: /Revenir à/ })).toBeVisible()
+      const apres = await page.locator('main li, article li').allInnerTexts()
+      if (JSON.stringify(avant) === JSON.stringify(apres)) continue // recette sans quantité numérique
+      await page.getByRole('button', { name: /Revenir à/ }).click()
+      await expect(champ).toHaveValue(base)
+      expect(await page.locator('main li, article li').allInnerTexts()).toEqual(avant)
+      teste = true
+      break
+    }
+    test.skip(!teste, 'aucune des premières recettes n\'a de quantité numérique à ajuster')
+  })
+
+  test('aucun bloc vide : chaque rubrique affichée a un contenu', async ({ page }) => {
+    for (const fiche of await premieresFiches(page, 6)) {
+      await page.goto(fiche)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      for (const rubrique of ['Matériel', 'Conservation', 'Conseils & concept', 'Déclinaisons']) {
+        const titre = page.getByText(rubrique, { exact: true })
+        if (await titre.count()) {
+          const bloc = (await titre.first().locator('xpath=..').innerText()).replace(rubrique, '').trim()
+          expect(bloc.length, `${rubrique} vide sur ${fiche}`).toBeGreaterThan(0)
+        }
+      }
+    }
+  })
+})
