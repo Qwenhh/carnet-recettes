@@ -10,11 +10,17 @@ function Slider({
   max = 100,
   ...props
 }: SliderPrimitive.Root.Props) {
+  // Une valeur simple (nombre) = une seule poignée ; sinon une par valeur du tableau.
   const _values = Array.isArray(value)
     ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+    : typeof value === 'number'
+      ? [value]
+      : Array.isArray(defaultValue)
+        ? defaultValue
+        : typeof defaultValue === 'number'
+          ? [defaultValue]
+          : [min, max]
+  const nomPoignee = props['aria-label'] as string | undefined
 
   return (
     <SliderPrimitive.Root
@@ -41,6 +47,7 @@ function Slider({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
+            aria-label={nomPoignee}
             className="relative block size-4 shrink-0 rounded-full border-2 border-foret bg-white pointer-coarse:size-6 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}

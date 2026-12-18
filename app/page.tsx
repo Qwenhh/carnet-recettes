@@ -246,7 +246,7 @@ export default function PageListe() {
                   <Button variant="outline" size="icon" disabled={page === 1} onClick={() => setPage(1)} aria-label="Première page">
                     <ChevronsLeftIcon className="size-4" />
                   </Button>
-                  <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)} className="gap-1 px-2 sm:px-2.5">
+                  <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)} aria-label="Précédent" className="gap-1 px-2 sm:px-2.5">
                     <ChevronLeftIcon className="size-4" />
                     <span className="hidden sm:inline">Précédent</span>
                   </Button>
@@ -254,6 +254,7 @@ export default function PageListe() {
                     <span className="hidden sm:inline">Page</span>
                     <input
                       type="number"
+                      aria-label="Numéro de page"
                       min={1}
                       max={nbPages}
                       value={pageInput}
@@ -264,7 +265,7 @@ export default function PageListe() {
                     />
                     / {nbPages}
                   </span>
-                  <Button variant="outline" size="sm" disabled={page === nbPages} onClick={() => setPage((p) => p + 1)} className="gap-1 px-2 sm:px-2.5">
+                  <Button variant="outline" size="sm" disabled={page === nbPages} onClick={() => setPage((p) => p + 1)} aria-label="Suivant" className="gap-1 px-2 sm:px-2.5">
                     <span className="hidden sm:inline">Suivant</span>
                     <ChevronRightIcon className="size-4" />
                   </Button>

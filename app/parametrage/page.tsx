@@ -256,7 +256,7 @@ export default function PageParametrage() {
         sousTitre="Gérez les listes de valeurs utilisées dans vos recettes."
       />
 
-      <Conteneur className="max-w-3xl">
+      <Conteneur>
         {loading ? (
           <div className="space-y-4">
             {Array.from({ length: 5 }).map((_, i) => (

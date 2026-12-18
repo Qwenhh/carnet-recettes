@@ -3,9 +3,8 @@ import { test, expect } from './fixtures'
 import { session } from './session'
 import { ECRANS } from './ecrans'
 
-// Lot 0 : MESURE SEULEMENT (non bloquant). Mettre E2E_AXE_STRICT=1 pour exiger zéro violation
-// « serious » ou « critical » (sera le mode normal à la fin de la refonte).
-const STRICT = process.env.E2E_AXE_STRICT === '1'
+// Mode strict permanent : zéro violation « serious » ou « critical » (E2E_AXE_STRICT=0 pour mesurer seulement).
+const STRICT = process.env.E2E_AXE_STRICT !== '0'
 
 async function premiereRecette(browser: import('@playwright/test').Browser): Promise<string> {
   const ctx = await browser.newContext({ storageState: session('admin') })

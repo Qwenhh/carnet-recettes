@@ -100,7 +100,7 @@ export default async function PageDetail({
 
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.9375rem]">
           {recette.types_plat.length > 0 && <span className="font-semibold">{recette.types_plat.join(', ')}</span>}
-          {recette.temps_preparation ? <span className="font-bold text-jaune">{duree(recette.temps_preparation)} de préparation</span> : null}
+          {recette.temps_preparation ? <span className="font-bold text-jaune-doux">{duree(recette.temps_preparation)} de préparation</span> : null}
           {recette.temps_cuisson ? <span>Cuisson : {duree(recette.temps_cuisson)}</span> : null}
           {recette.temps_repos ? <span>Repos : {duree(recette.temps_repos)}</span> : null}
           {recette.nb_personnes ? <span>{recette.nb_personnes} personne{recette.nb_personnes > 1 ? 's' : ''}</span> : null}
@@ -133,7 +133,7 @@ export default async function PageDetail({
 
         <div className="grid gap-8 md:mt-8 md:grid-cols-[320px_1fr] md:items-start">
           {/* Colonne gauche : ingrédients, matériel, conservation */}
-          <div className="flex flex-col gap-6 md:rounded-lg md:border md:border-filet md:bg-carte md:p-5" id="ingredients">
+          <div className="flex scroll-mt-20 flex-col gap-6 md:rounded-lg md:border md:border-filet md:bg-carte md:p-5" id="ingredients">
             <IngredientsAjustables groupes={groupesIngredients} nbPersonnes={recette.nb_personnes} />
 
             {recette.materiel && (

@@ -496,23 +496,23 @@ export default function PageIngredients() {
                     <td className="order-2 col-start-2 row-start-1 md:table-cell md:px-4 md:py-3">
                       {enEdition ? (
                         <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" onClick={sauvegarderEdition} disabled={saving}>
+                          <Button size="icon" variant="ghost" onClick={sauvegarderEdition} disabled={saving} aria-label="Enregistrer">
                             <CheckIcon className="size-4 text-primary" />
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={annulerEdition}>
+                          <Button size="icon" variant="ghost" onClick={annulerEdition} aria-label="Annuler">
                             <XIcon className="size-4 text-muted-foreground" />
                           </Button>
                         </div>
                       ) : (
                         <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" onClick={() => commencerEdition(ingr)}>
+                          <Button size="icon" variant="ghost" onClick={() => commencerEdition(ingr)} aria-label={`Modifier ${ingr.nom}`}>
                             <PencilIcon className="size-4 text-muted-foreground" />
                           </Button>
                           {(utilisations.get(ingr.id) ?? 0) === 0 && (
                             <AlertDialog>
                               <AlertDialogTrigger
                                 render={
-                                  <Button size="icon" variant="ghost">
+                                  <Button size="icon" variant="ghost" aria-label={`Supprimer ${ingr.nom}`}>
                                     <Trash2Icon className="size-4 text-muted-foreground" />
                                   </Button>
                                 }

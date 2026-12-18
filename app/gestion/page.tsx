@@ -11,7 +11,7 @@ export default function PageGestion() {
   return (
     <>
       <EnteteVert titre="Gestion" />
-      <Conteneur className="flex max-w-2xl flex-col gap-4">
+      <Conteneur className="flex flex-col gap-4">
         <ul className="overflow-hidden rounded-xl border border-border bg-card">
           {ENTREES_GESTION.map(({ href, label, description, icon: Icone }) => (
             <li key={href} className="border-b border-border last:border-b-0">

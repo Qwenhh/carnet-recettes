@@ -774,7 +774,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                     placeholder="Unité"
                     className="w-24"
                   />
-                  <Button type="button" variant="ghost" size="icon" onClick={() => supprimerIngredient(si, ii)}>
+                  <Button type="button" variant="ghost" size="icon" onClick={() => supprimerIngredient(si, ii)} aria-label="Supprimer l'ingrédient">
                     <Trash2Icon className="size-4 text-muted-foreground" />
                   </Button>
                 </div>
@@ -903,6 +903,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
                     variant="ghost"
                     size="icon"
                     onClick={() => supprimerEtape(si, ei)}
+                    aria-label="Supprimer l'étape"
                     className="mt-1"
                   >
                     <Trash2Icon className="size-4 text-muted-foreground" />

@@ -107,4 +107,17 @@ test.describe('fiche recette (Léah)', () => {
     await page.getByRole('link', { name: 'Préparation', exact: true }).click()
     await expect(page).toHaveURL(/#preparation$/)
   })
+
+  test('téléphone : « Ingrédients » ne cache ni le titre ni le réglage des personnes', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'téléphone seulement')
+    const [fiche] = await premieresFiches(page)
+    await page.goto(fiche)
+    await page.getByRole('navigation', { name: 'Sections de la recette' }).getByRole('link', { name: 'Ingrédients' }).click()
+    await page.waitForTimeout(800)
+    const bas = await page.getByRole('navigation', { name: 'Sections de la recette' }).evaluate((n) => n.getBoundingClientRect().bottom)
+    const titre = await page.locator('#ingredients h2').first().evaluate((n) => n.getBoundingClientRect().top)
+    expect(titre).toBeGreaterThanOrEqual(bas)
+    const champ = page.getByLabel('Nombre de personnes')
+    if (await champ.count()) expect(await champ.evaluate((n) => n.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bas)
+  })
 })

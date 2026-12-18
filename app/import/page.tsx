@@ -404,7 +404,7 @@ export default function PageImport() {
         }
       />
 
-      <Conteneur className="max-w-3xl">
+      <Conteneur>
       {/* Workflow */}
       <section className="mb-6 rounded-xl border border-filet bg-white p-5">
         <div className="flex items-center gap-2 mb-4">
