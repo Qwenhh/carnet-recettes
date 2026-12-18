@@ -557,7 +557,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
     <form onSubmit={sauvegarder} data-bloc>
 
       {/* Barre d'actions collante (SPEC §3.6) */}
-      <div className="sticky top-0 z-30 bg-foret">
+      <div className="sticky top-[env(safe-area-inset-top)] z-30 bg-foret">
         <div className="mx-auto flex max-w-[1216px] justify-end gap-3 px-4 pb-4 md:px-8">
           <Button type="button" variant="contour-clair" onClick={() => router.back()}>
             Annuler

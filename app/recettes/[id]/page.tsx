@@ -126,14 +126,14 @@ export default async function PageDetail({
 
       <Conteneur className="pt-0 md:pt-0">
         {/* Téléphone : deux onglets ancrés qui font défiler vers la section */}
-        <nav aria-label="Sections de la recette" className="sticky top-0 z-30 -mx-4 mb-4 flex gap-2 bg-background px-4 py-3 md:hidden">
+        <nav aria-label="Sections de la recette" className="sticky top-[env(safe-area-inset-top)] z-30 -mx-4 mb-4 flex gap-2 bg-background px-4 py-3 md:hidden">
           <a href="#ingredients" className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-sauge-doux text-sm font-semibold text-encre">Ingrédients</a>
           <a href="#preparation" className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-sauge-doux text-sm font-semibold text-encre">Préparation</a>
         </nav>
 
         <div className="grid gap-8 md:mt-8 md:grid-cols-[320px_1fr] md:items-start">
           {/* Colonne gauche : ingrédients, matériel, conservation */}
-          <div className="flex scroll-mt-20 flex-col gap-6 md:rounded-lg md:border md:border-filet md:bg-carte md:p-5" id="ingredients">
+          <div className="flex scroll-mt-[calc(5rem+env(safe-area-inset-top))] flex-col gap-6 md:rounded-lg md:border md:border-filet md:bg-carte md:p-5" id="ingredients">
             <IngredientsAjustables groupes={groupesIngredients} nbPersonnes={recette.nb_personnes} />
 
             {recette.materiel && (
@@ -161,7 +161,7 @@ export default async function PageDetail({
               />
             )}
 
-            <section id="preparation" className="scroll-mt-20">
+            <section id="preparation" className="scroll-mt-[calc(5rem+env(safe-area-inset-top))]">
               <h2 className={`mb-4 ${titreRubrique}`}>Préparation</h2>
               {sansEtapes ? (
                 <p className="text-sm text-texte-secondaire">Aucune étape renseignée.</p>

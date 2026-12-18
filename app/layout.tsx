@@ -1,9 +1,10 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Figtree, Fraunces } from 'next/font/google'
 import './globals.css'
 import { NavBar } from '@/components/layout/NavBar'
 import { sessionCourante } from '@/lib/auth'
 import { Toaster } from '@/components/ui/sonner'
+import { EnregistrementPWA } from '@/components/pwa/EnregistrementPWA'
 
 // Texte : Figtree. Titres : Fraunces (400 grands titres, 500 marque / sections / cartes).
 const figtree = Figtree({
@@ -23,6 +24,13 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: 'Carnet de Recettes',
   description: 'Mon carnet de recettes professionnel',
+  icons: { apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'Recettes', statusBarStyle: 'black-translucent' },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#2A6353',
+  viewportFit: 'cover',
 }
 
 export default async function RootLayout({
@@ -44,6 +52,7 @@ export default async function RootLayout({
           {children}
         </main>
         <Toaster richColors position="top-right" />
+        <EnregistrementPWA />
       </body>
     </html>
   )

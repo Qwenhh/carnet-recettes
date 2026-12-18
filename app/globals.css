@@ -128,6 +128,19 @@
   --sidebar-ring: var(--focus);
 }
 
+/* PWA installée sur iPhone : le bandeau vert passe sous l'heure (encoche), le contenu est poussé dessous. */
+body {
+  padding-top: env(safe-area-inset-top);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--foret);
+  z-index: 60;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
