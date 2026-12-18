@@ -403,7 +403,7 @@ export default function PageAcces() {
             return (
               <li
                 key={a.id}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 md:flex-row md:items-center md:justify-between md:gap-6"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -427,10 +427,12 @@ export default function PageAcces() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-sm tracking-wider">
+                <div className="flex flex-col gap-2 md:shrink-0 md:flex-row md:flex-nowrap md:items-center">
+                  <code className="w-fit rounded-md bg-muted px-2.5 py-1 font-mono text-sm tracking-wider">
                     {formaterCode(a.code)}
                   </code>
+                  {/* Téléphone : 3 boutons à parts égales. Ordinateur : une seule ligne, jamais coupée. */}
+                  <div className="grid grid-cols-3 gap-2 md:flex md:flex-nowrap [&>button]:px-2 md:[&>button]:px-3.5">
                   <Button variant="outline" size="sm" onClick={() => copier(a.code)}>
                     <CopyIcon className="size-4" />
                     Copier
@@ -443,6 +445,7 @@ export default function PageAcces() {
                     <PencilIcon className="size-4" />
                     Modifier
                   </Button>
+                  </div>
                 </div>
               </li>
             )
@@ -502,7 +505,7 @@ export default function PageAcces() {
 
                 <div>
                   <Label>Code d'accès</Label>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-sm tracking-wider">
                       {formaterCode(edition.code)}
                     </code>
@@ -550,7 +553,7 @@ export default function PageAcces() {
 
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <Label>
+                    <Label className="mb-0">
                       Recettes partagées ({selection.size} sur {recettes.length})
                     </Label>
                     <div className="flex flex-wrap gap-2">
@@ -577,7 +580,7 @@ export default function PageAcces() {
                     <select
                       value={triRecettes}
                       onChange={(e) => setTriRecettes(e.target.value as TriRecettes)}
-                      className="h-8 cursor-pointer rounded-lg border border-input bg-background px-2 text-sm"
+                      className="h-11 cursor-pointer rounded-[10px] border border-input bg-card px-3 text-base"
                       aria-label="Trier les recettes"
                     >
                       <option value="recent">Plus récent</option>

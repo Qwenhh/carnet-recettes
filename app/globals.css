@@ -26,6 +26,8 @@
   --color-encre: var(--encre);
   --color-texte-secondaire: var(--texte-secondaire);
   --color-trait: var(--trait);
+  --color-filet: var(--filet);
+  --color-carte: var(--carte);
   --color-trait-clair: var(--trait-clair);
   --color-jaune: var(--jaune);
   --color-jaune-doux: var(--jaune-doux);

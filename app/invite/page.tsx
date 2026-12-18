@@ -1,12 +1,14 @@
 'use client'
 
+import { SelectTri } from '@/components/ui/select-natif'
 import * as React from 'react'
-import { SearchIcon, ArrowUpDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { SearchIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import type { Recette } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RecetteCard } from '@/components/recettes/RecetteCard'
+import type { TypePlat } from '@/lib/couleurs-types'
 
 type Tri = 'recent' | 'ancien' | 'alpha'
 
@@ -29,6 +31,7 @@ export default function PageInvite() {
   const [recettes, setRecettes] = React.useState<Recette[]>([])
   const [total, setTotal] = React.useState(0)
   const [parPage, setParPage] = React.useState(20)
+  const [typesPlat, setTypesPlat] = React.useState<TypePlat[]>([])
   const [page, setPage] = React.useState(1)
   const [loading, setLoading] = React.useState(true)
   const [erreur, setErreur] = React.useState('')
@@ -55,6 +58,7 @@ export default function PageInvite() {
         setRecettes(data.recettes)
         setTotal(data.total)
         setParPage(data.parPage)
+        setTypesPlat(data.typesPlat ?? [])
       } catch {
         if (numero === derniereRequete.current) setErreur('Impossible de charger les recettes. Réessayez dans un instant.')
       } finally {
@@ -82,26 +86,21 @@ export default function PageInvite() {
           />
         </div>
 
-        <div className="relative">
-          <select
+        <SelectTri
             value={tri}
-            onChange={(e) => { setTri(e.target.value as Tri); setPage(1) }}
-            className="h-8 appearance-none rounded-lg border border-input bg-background pl-8 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
-          >
+            onChange={(e) => { setTri(e.target.value as Tri); setPage(1) }}>
             {TRIS.map(({ value, label }) => (
               <option key={value} value={value}>{label}</option>
             ))}
-          </select>
-          <ArrowUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        </div>
+          </SelectTri>
       </div>
 
       {erreur ? (
         <p className="py-10 text-center text-destructive">{erreur}</p>
       ) : loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-48 animate-pulse rounded-xl border border-border bg-muted" />
+            <div key={i} className="h-[226px] animate-pulse rounded-lg bg-brume" />
           ))}
         </div>
       ) : recettes.length === 0 ? (
@@ -114,8 +113,8 @@ export default function PageInvite() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {recettes.map((r) => <RecetteCard key={r.id} recette={r} />)}
+          <div className="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-4">
+            {recettes.map((r) => <RecetteCard key={r.id} recette={r} types={typesPlat} invite />)}
           </div>
           {nbPages > 1 && (
             <div className="mt-2 flex items-center justify-center gap-3">

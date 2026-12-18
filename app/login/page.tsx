@@ -52,7 +52,7 @@ export default function PageLogin() {
           className="rounded-2xl border border-border bg-card p-6 shadow-sm"
         >
           <div className="mb-4">
-            <Label htmlFor="password" className="mb-1.5 block">
+            <Label htmlFor="password">
               Mot de passe ou code d'accès
             </Label>
             <div className="relative">

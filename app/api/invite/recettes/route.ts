@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import { accesActif, sessionCourante } from '@/lib/auth'
 import { mapRecetteAny } from '@/lib/mappers'
+import { chargerTypesPlat } from '@/lib/couleurs-types'
 
 const PAR_PAGE = 20
 const TAILLE_LOT = 1000
@@ -72,5 +73,8 @@ export async function GET(request: NextRequest) {
     recettes = idsPage.map((id) => parId.get(id)).filter(Boolean).map(mapRecetteAny)
   }
 
-  return NextResponse.json({ recettes, total, parPage: PAR_PAGE, accesNom: acces.nom })
+  // Couleurs des types de plat (lecture seule, mêmes couleurs que chez Léah)
+  const typesPlat = await chargerTypesPlat(supabase)
+
+  return NextResponse.json({ recettes, total, parPage: PAR_PAGE, accesNom: acces.nom, typesPlat })
 }

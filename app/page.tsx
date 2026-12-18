@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { PlusIcon, SearchIcon, ArrowUpDownIcon, RotateCcwIcon, ChevronsLeftIcon, ChevronsRightIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { PlusIcon, RotateCcwIcon, ChevronsLeftIcon, ChevronsRightIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import { supabase } from '@/lib/supabase'
 import { mapRecetteAny } from '@/lib/mappers'
@@ -11,6 +11,9 @@ import { FILTRES_DEFAUT } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RecetteCard } from '@/components/recettes/RecetteCard'
+import { BarreRecherche } from '@/components/layout/BarreRecherche'
+import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
+import { chargerTypesPlat, type TypePlat } from '@/lib/couleurs-types'
 import { PanneauFiltres, FiltresMobileTrigger } from '@/components/filtres/PanneauFiltres'
 
 const PER_PAGE = 20
@@ -31,7 +34,7 @@ const TRIS: { value: Tri; label: string }[] = [
 ]
 
 function CardSkeleton() {
-  return <div className="h-48 animate-pulse rounded-xl border border-border bg-muted" />
+  return <div className="h-[226px] animate-pulse rounded-lg bg-brume" />
 }
 
 function useDebounce<T>(value: T, delay: number): T {
@@ -74,6 +77,9 @@ export default function PageListe() {
     }
     chargerOptions()
   }, [])
+
+  const [typesPlat, setTypesPlat] = React.useState<TypePlat[]>([])
+  React.useEffect(() => { chargerTypesPlat(supabase).then(setTypesPlat) }, [])
 
   const filtresDebounced = useDebounce(filtres, 300)
   const rechercheDebounced = useDebounce(recherche, 400)
@@ -184,61 +190,33 @@ export default function PageListe() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-semibold">Mes recettes</h1>
-        <Button render={<Link href="/recettes/nouvelle" />}>
-          <PlusIcon className="size-4" />
-          Nouvelle recette
-        </Button>
-      </div>
-
-      {/* Recherche + Tri */}
-      <div className="flex flex-wrap gap-2">
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher par titre ou ingrédient…"
-            value={recherche}
-            onChange={(e) => setRecherche(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-
-        {/* Sélecteur de tri */}
-        <div className="relative">
-          <select
-            value={tri}
-            onChange={(e) => setTri(e.target.value as Tri)}
-            className="h-8 appearance-none rounded-lg border border-input bg-background pl-8 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
-          >
-            {TRIS.map(({ value, label }) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          <ArrowUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        </div>
-
-        {/* Filtres (mobile uniquement — le panneau desktop est dans la colonne latérale) */}
-        <FiltresMobileTrigger
-          filtres={filtres}
-          onChange={(p) => setFiltres((prev) => ({ ...prev, ...p }))}
-          options={options}
-          nbResultats={total}
-        />
-
-        {/* Réinitialiser les filtres */}
-        {filtresActifs && (
-          <Button variant="outline" size="sm" onClick={() => setFiltres(FILTRES_DEFAUT)} className="gap-1 shrink-0">
-            <RotateCcwIcon className="size-3.5" />
-            <span className="hidden sm:inline">Réinitialiser les filtres</span>
+    <>
+      <EnteteVert
+        titre="Mes recettes"
+        actions={
+          <Button variant="jaune" size="lg" render={<Link href="/recettes/nouvelle" />} className="max-md:size-12 max-md:px-0" aria-label="Nouvelle recette">
+            <PlusIcon className="size-5" />
+            <span className="max-md:sr-only">Nouvelle recette</span>
           </Button>
-        )}
-      </div>
+        }
+      >
+        <BarreRecherche recherche={recherche} onRecherche={setRecherche} tri={tri} onTri={setTri} optionsTri={TRIS}>
+          <FiltresMobileTrigger
+            filtres={filtres}
+            onChange={(p) => setFiltres((prev) => ({ ...prev, ...p }))}
+            options={options}
+            nbResultats={total}
+          />
+          {filtresActifs && (
+            <Button variant="contour-clair" size="icon" onClick={() => setFiltres(FILTRES_DEFAUT)} aria-label="Réinitialiser les filtres" className="size-12 shrink-0 md:hidden">
+              <RotateCcwIcon className="size-4" />
+            </Button>
+          )}
+        </BarreRecherche>
+      </EnteteVert>
 
-      {/* Layout */}
-      <div className="flex gap-6">
+      <Conteneur>
+      <div className="flex gap-8">
         <PanneauFiltres
           filtres={filtres}
           onChange={(p) => setFiltres((prev) => ({ ...prev, ...p }))}
@@ -247,8 +225,9 @@ export default function PageListe() {
         />
 
         <div className="min-w-0 flex-1">
+          <p className="mb-4 text-sm text-texte-secondaire" aria-live="polite">{loading ? '' : `${total} recette${total > 1 ? 's' : ''}`}</p>
           {loading ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
             </div>
           ) : recettes.length === 0 ? (
@@ -259,8 +238,8 @@ export default function PageListe() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {recettes.map((r) => <RecetteCard key={r.id} recette={r} />)}
+              <div className="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-3">
+                {recettes.map((r) => <RecetteCard key={r.id} recette={r} types={typesPlat} />)}
               </div>
               {nbPages > 1 && (
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -281,7 +260,7 @@ export default function PageListe() {
                       onChange={(e) => setPageInput(e.target.value)}
                       onBlur={(e) => allerALaPage(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.currentTarget.blur() } }}
-                      className="h-7 w-12 rounded-md border border-input bg-background text-center text-sm text-foreground [appearance:textfield] focus:outline-none focus:ring-2 focus:ring-ring [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="h-11 w-14 rounded-[10px] border border-input bg-card text-center text-sm text-foreground [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     / {nbPages}
                   </span>
@@ -298,6 +277,7 @@ export default function PageListe() {
           )}
         </div>
       </div>
-    </div>
+      </Conteneur>
+    </>
   )
 }

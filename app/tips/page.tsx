@@ -1,7 +1,8 @@
 'use client'
 
+import { SelectTri } from '@/components/ui/select-natif'
 import * as React from 'react'
-import { PlusIcon, SearchIcon, ArrowUpDownIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { PlusIcon, SearchIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { supabase } from '@/lib/supabase'
@@ -182,18 +183,13 @@ export default function PageTips() {
           />
         </div>
 
-        <div className="relative">
-          <select
+        <SelectTri
             value={tri}
-            onChange={(e) => setTri(e.target.value as Tri)}
-            className="h-8 appearance-none rounded-lg border border-input bg-background pl-8 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
-          >
+            onChange={(e) => setTri(e.target.value as Tri)}>
             {TRIS.map(({ value, label }) => (
               <option key={value} value={value}>{label}</option>
             ))}
-          </select>
-          <ArrowUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        </div>
+          </SelectTri>
       </div>
 
       {/* Grille */}

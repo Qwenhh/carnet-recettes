@@ -356,9 +356,10 @@ export default function PageIngredients() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <h1 className="text-2xl font-semibold">Ingrédients</h1>
-        <div className="flex flex-wrap gap-2">
+        {/* Téléphone : un bouton par ligne. Ordinateur : une seule ligne, jamais coupée. */}
+        <div className="flex flex-col gap-2 md:flex-row md:flex-nowrap">
           {groupesDoublonsCasse.length > 0 && (
             <Button variant="outline" size="sm" onClick={() => setFusionAutoOuverte(true)}>
               <WandSparklesIcon className="size-4" />

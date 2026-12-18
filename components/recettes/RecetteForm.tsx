@@ -667,7 +667,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
         <SectionTitre>Classification</SectionTitre>
         <div className="space-y-4">
           <div>
-            <Label className="mb-2 block">Saisons</Label>
+            <Label>Saisons</Label>
             <div className="flex flex-wrap gap-2">
               {SAISONS.map((s) => (
                 <Button
@@ -685,7 +685,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label className="mb-1 block">Types de plat</Label>
+              <Label>Types de plat</Label>
               <MultiSelect
                 options={opts.types_plat}
                 selected={form.types_plat}
@@ -694,7 +694,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               />
             </div>
             <div>
-              <Label className="mb-1 block">Contraintes alimentaires</Label>
+              <Label>Contraintes alimentaires</Label>
               <MultiSelect
                 options={opts.contraintes_alimentaires}
                 selected={form.contraintes_alimentaires}
@@ -703,7 +703,7 @@ export function RecetteForm({ recette }: { recette?: Recette }) {
               />
             </div>
             <div>
-              <Label className="mb-1 block">Allergènes</Label>
+              <Label>Allergènes</Label>
               <MultiSelect
                 options={opts.allergenes}
                 selected={form.allergenes}

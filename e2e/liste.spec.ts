@@ -22,7 +22,7 @@ test.describe('liste des recettes (Léah)', () => {
   })
 
   test('la recherche retrouve une recette par son titre', async ({ page }) => {
-    const titre = (await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').first().locator('span, h3, p').first().innerText()).trim()
+    const titre = (await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').first().locator('h3').first().innerText()).trim()
     await recherche(page).fill(titre)
     await expect(page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').filter({ hasText: titre }).first()).toBeVisible()
     await recherche(page).fill('zzzzqqqq-introuvable')
@@ -118,7 +118,7 @@ test.describe('liste des recettes (Léah)', () => {
   })
 
   test('le retour depuis une fiche restaure recherche et tri', async ({ page }) => {
-    const titre = (await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').first().locator('span, h3, p').first().innerText()).trim()
+    const titre = (await page.locator('a[href^="/recettes/"]:not([href="/recettes/nouvelle"])').first().locator('h3').first().innerText()).trim()
     const mot = titre.split(/\s+/)[0]
     await page.waitForTimeout(800) // l'app n'enregistre l'état qu'après 500 ms (comme un vrai utilisateur)
     await recherche(page).fill(mot)
