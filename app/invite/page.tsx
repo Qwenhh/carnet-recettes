@@ -1,12 +1,12 @@
 'use client'
 
-import { SelectTri } from '@/components/ui/select-natif'
 import * as React from 'react'
-import { SearchIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import type { Recette } from '@/types'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { BarreRecherche } from '@/components/layout/BarreRecherche'
+import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
 import { RecetteCard } from '@/components/recettes/RecetteCard'
 import type { TypePlat } from '@/lib/couleurs-types'
 
@@ -72,29 +72,18 @@ export default function PageInvite() {
   const rechercheActive = rechercheDebounced.trim() !== ''
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Recettes partagées avec vous</h1>
+    <>
+      <EnteteVert titre="Léah partage ses recettes avec vous">
+        <BarreRecherche
+          recherche={recherche}
+          onRecherche={(v) => { setRecherche(v); setPage(1) }}
+          tri={tri}
+          onTri={(v) => { setTri(v); setPage(1) }}
+          optionsTri={TRIS}
+        />
+      </EnteteVert>
 
-      <div className="flex flex-wrap gap-2">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher par titre ou ingrédient…"
-            value={recherche}
-            onChange={(e) => { setRecherche(e.target.value); setPage(1) }}
-            className="pl-9"
-          />
-        </div>
-
-        <SelectTri
-            value={tri}
-            onChange={(e) => { setTri(e.target.value as Tri); setPage(1) }}>
-            {TRIS.map(({ value, label }) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </SelectTri>
-      </div>
-
+      <Conteneur className="flex flex-col gap-6">
       {erreur ? (
         <p className="py-10 text-center text-destructive">{erreur}</p>
       ) : loading ? (
@@ -131,6 +120,7 @@ export default function PageInvite() {
           )}
         </>
       )}
-    </div>
+      </Conteneur>
+    </>
   )
 }

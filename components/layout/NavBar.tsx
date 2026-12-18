@@ -36,15 +36,8 @@ export function NavBar({ role }: { role: Role }) {
   const pathname = usePathname()
   const gestionActive = estPageGestion(pathname)
 
-  if (role === null) {
-    return (
-      <header className="bg-foret">
-        <div className="mx-auto flex h-14 max-w-[1216px] items-center px-4 md:px-8">
-          <Marque href="/" />
-        </div>
-      </header>
-    )
-  }
+  // Page de connexion : elle dessine son propre écran (aucune navigation)
+  if (role === null) return null
 
   if (role === 'guest') {
     return (
