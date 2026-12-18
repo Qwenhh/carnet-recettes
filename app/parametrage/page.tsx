@@ -10,6 +10,7 @@ import type { TypeListe } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Conteneur, EnteteVert } from '@/components/layout/EnteteVert'
+import { BlocInstallation } from '@/components/pwa/BlocInstallation'
 import { PaletteCouleurs } from '@/components/parametrage/PaletteCouleurs'
 import { couleurDuType, premiereCouleurLibre } from '@/lib/couleurs-types'
 import {
@@ -256,7 +257,8 @@ export default function PageParametrage() {
         sousTitre="Gérez les listes de valeurs utilisées dans vos recettes."
       />
 
-      <Conteneur>
+      <Conteneur className="flex flex-col gap-4">
+        <BlocInstallation />
         {loading ? (
           <div className="space-y-4">
             {Array.from({ length: 5 }).map((_, i) => (
