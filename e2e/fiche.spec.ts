@@ -11,13 +11,16 @@ async function premieresFiches(page: import('@playwright/test').Page, n = 6): Pr
 }
 
 test.describe('fiche recette (Léah)', () => {
-  test('affiche le titre et les boutons d\'action', async ({ page }) => {
+  test('affiche le titre et les boutons d\'action', async ({ page, isMobile }) => {
     const [fiche] = await premieresFiches(page)
     await page.goto(fiche)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByRole('link', { name: /modifier/i }).first()).toBeVisible()
-    await expect(page.getByText(/fiche technique/i).first()).toBeVisible()
-    await expect(page.getByText(/fiche ingrédients/i).first()).toBeVisible()
+    // Sur téléphone, les fiches sont dans la feuille « ⋯ » (testée plus bas)
+    if (!isMobile) {
+      await expect(page.getByText(/fiche technique/i).first()).toBeVisible()
+      await expect(page.getByText(/fiche ingrédients/i).first()).toBeVisible()
+    }
   })
 
   test('changer le nombre de personnes recalcule les quantités, puis on revient', async ({ page }) => {
@@ -56,5 +59,47 @@ test.describe('fiche recette (Léah)', () => {
         }
       }
     }
+  })
+  test('encadré Allergènes : présent seulement si la recette a des allergènes, jamais « sans allergène »', async ({ page }) => {
+    let vus = 0
+    for (const fiche of await premieresFiches(page, 12)) {
+      await page.goto(fiche)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      const encadre = page.getByTestId('encadre-allergenes')
+      if (await encadre.count()) {
+        await expect(encadre).toContainText('Allergènes')
+        expect(await encadre.locator('li').count()).toBeGreaterThan(0)
+      }
+      await expect(page.getByText(/sans allergène/i)).toHaveCount(0)
+      vus++
+    }
+    expect(vus).toBeGreaterThan(0)
+  })
+
+  test('menu « ⋯ » : Dupliquer et Supprimer (sans les exécuter) ; feuille du bas sur téléphone', async ({ page, isMobile }) => {
+    const [fiche] = await premieresFiches(page)
+    await page.goto(fiche)
+    await page.getByRole('button', { name: "Plus d'actions" }).filter({ visible: true }).click()
+    if (isMobile) {
+      await expect(page.getByRole('link', { name: 'Fiche technique' })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Fiche ingrédients' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Dupliquer' })).toBeVisible()
+      await page.getByRole('button', { name: 'Supprimer' }).click()
+    } else {
+      await expect(page.getByRole('menuitem', { name: 'Dupliquer' })).toBeVisible()
+      await page.getByRole('menuitem', { name: 'Supprimer' }).click()
+    }
+    // La confirmation existante s'affiche ; on annule : rien n'est supprimé
+    await expect(page.getByText('Supprimer cette recette ?')).toBeVisible()
+    await page.getByRole('button', { name: 'Annuler' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+
+  test('téléphone : onglets Ingrédients / Préparation ancrés', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'téléphone seulement')
+    const [fiche] = await premieresFiches(page)
+    await page.goto(fiche)
+    await page.getByRole('link', { name: 'Préparation', exact: true }).click()
+    await expect(page).toHaveURL(/#preparation$/)
   })
 })

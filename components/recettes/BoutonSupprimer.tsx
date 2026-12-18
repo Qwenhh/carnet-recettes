@@ -2,11 +2,9 @@
 
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
-import { Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { supabase } from '@/lib/supabase'
-import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,19 +14,16 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 
-export function BoutonSupprimer({ id }: { id: string }) {
+// Dialogue de confirmation de suppression (texte et logique inchangés), contrôlé de l'extérieur
+export function DialogueSupprimerRecette({ id, open, onOpenChange }: { id: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter()
-  const [loading, setLoading] = React.useState(false)
 
   async function supprimer() {
-    setLoading(true)
     const { error } = await supabase.from('recettes').delete().eq('id', id)
     if (error) {
       toast.error('Erreur lors de la suppression')
-      setLoading(false)
       return
     }
     toast.success('Recette supprimée')
@@ -37,15 +32,7 @@ export function BoutonSupprimer({ id }: { id: string }) {
   }
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          <Button variant="destructive" size="sm" disabled={loading}>
-            <Trash2Icon className="size-4" />
-            Supprimer
-          </Button>
-        }
-      />
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Supprimer cette recette ?</AlertDialogTitle>
