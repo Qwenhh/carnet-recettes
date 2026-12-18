@@ -145,3 +145,16 @@
   outline-offset: 2px;
 }
 
+
+/* Contenu des pages : conteneur centré de 1216 px, sauf les blocs qui gèrent leur largeur (data-bloc : EnteteVert, Conteneur) */
+main > :not([data-bloc]) {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1216px;
+  padding: 1.5rem 1rem;
+}
+@media (min-width: 56.25rem) {
+  main > :not([data-bloc]) {
+    padding-inline: 2rem;
+  }
+}

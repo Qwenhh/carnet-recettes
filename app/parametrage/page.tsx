@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { LienRetourGestion } from '@/components/layout/LienRetourGestion'
 import { PlusIcon, PencilIcon, Trash2Icon, CheckIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -204,6 +205,7 @@ export default function PageParametrage() {
 
   return (
     <div>
+      <LienRetourGestion />
       <h1 className="mb-2 text-2xl font-semibold">Paramétrage</h1>
       <p className="mb-6 text-sm text-muted-foreground">
         Gérez les listes de valeurs utilisées dans vos recettes.

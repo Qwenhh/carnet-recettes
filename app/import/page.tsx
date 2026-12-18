@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { LienRetourGestion } from '@/components/layout/LienRetourGestion'
 import { UploadIcon, CheckCircleIcon, AlertCircleIcon, FileJsonIcon, ChevronDownIcon, DownloadIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -390,6 +391,7 @@ export default function PageImport() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <LienRetourGestion />
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="mb-1 text-2xl font-semibold">Import / Export</h1>

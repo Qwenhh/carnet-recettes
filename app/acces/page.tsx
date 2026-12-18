@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { LienRetourGestion } from '@/components/layout/LienRetourGestion'
 import { PlusIcon, CopyIcon, Share2Icon, PencilIcon, SearchIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -361,6 +362,7 @@ export default function PageAcces() {
 
   return (
     <div className="flex flex-col gap-6">
+      <LienRetourGestion />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Accès invités</h1>

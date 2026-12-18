@@ -40,7 +40,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background">
         <NavBar role={role} />
-        <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+        <main className={`flex-1 ${role === 'admin' ? 'pb-20 md:pb-0' : ''}`}>
           {children}
         </main>
         <Toaster richColors position="top-right" />
